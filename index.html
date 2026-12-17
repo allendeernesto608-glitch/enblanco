@@ -1,1 +1,1529 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HECHONA TV</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<script async src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#0a0a0a;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+button,input,select,textarea{font-family:inherit}
+.hide{display:none!important}
+.gold{background:linear-gradient(180deg,#fff3b0,#f5b81c 55%,#c98a0a);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+#app{position:fixed;left:0;top:0;right:0;bottom:0}
+#v{position:absolute;left:0;top:0;width:100%;height:100%;background:#000}
+#splash{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 1.5rem;background:radial-gradient(circle at 50% 38%,#b3121a,#5c0508 62%,#2a0204);transition:opacity .4s;z-index:3}
+#lg{width:50vmin;height:50vmin;max-width:300px;max-height:300px;animation:glow 2.4s ease-in-out infinite}
+.t1{font-size:3rem;font-weight:900;letter-spacing:.04em;margin:1rem 0 0}
+.t2{color:#fff;font-weight:800;letter-spacing:.14em;font-size:1rem;margin:.5rem 0 0}
+.pb{margin-top:1.5rem;height:4px;width:12rem;border-radius:4px;overflow:hidden;background:rgba(0,0,0,.4)}
+.bar{width:40%;height:100%;background:linear-gradient(90deg,#f5b81c,#fff3b0);animation:sh 1.2s ease-in-out infinite}
+.hint{color:#d4d4d4;margin-top:1rem;font-size:.9rem}
+#spin{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border:5px solid rgba(255,255,255,.25);border-top-color:#f5c84b;border-radius:50%;animation:rot .8s linear infinite;display:none;z-index:4;pointer-events:none}
+#toast{position:absolute;left:1rem;bottom:1.5rem;padding:.5rem 1rem;border-radius:.5rem;font-size:1.1rem;font-weight:600;pointer-events:none;background:rgba(0,0,0,.75);opacity:0;transition:opacity .3s;z-index:60;max-width:90vw}
+#top{position:absolute;top:.75rem;right:.75rem;z-index:10;display:flex;gap:.5rem}
+#err{position:absolute;left:0;right:0;top:0;z-index:50;background:#7a0000;color:#fff;font:14px monospace;padding:.5rem;display:none}
+#drawer{position:absolute;left:0;top:0;bottom:0;display:flex;flex-direction:column;width:92vw;max-width:440px;background:rgba(10,10,10,.96);z-index:20;transform:translateX(-100%);transition:transform .2s}
+#drawer.open{transform:none}
+.hd{display:flex;align-items:center;gap:.75rem;padding:.75rem}
+.lgb{width:44px;height:44px;border-radius:.5rem;flex:none;background:radial-gradient(#b3121a,#5c0508)}
+.lgb svg{width:100%;height:100%;display:block}
+.hn{font-size:1.5rem;font-weight:900}
+.pad{padding:0 .75rem}
+#tabs{display:flex;gap:.5rem;overflow-x:auto;padding:.75rem .75rem 1rem;scrollbar-width:auto;scrollbar-color:#e11d2e #2a2a2a}
+#tabs::-webkit-scrollbar{height:12px}
+#tabs::-webkit-scrollbar-track{background:#2a2a2a;border-radius:6px}
+#tabs::-webkit-scrollbar-thumb{background:#e11d2e;border-radius:6px}
+#list::-webkit-scrollbar,#p-add::-webkit-scrollbar{display:none}
+.tab{padding:.5rem .9rem;border-radius:9999px;background:#262626;white-space:nowrap;font-weight:600;font-size:.85rem;border:0;color:#ddd;flex:none}
+.tab.on{background:linear-gradient(180deg,#ffe58a,#e0a114);color:#2a0204}
+.tab:focus{outline:2px solid #fff}
+#p-pais,#p-add,#p-auto{padding:0 .75rem .5rem}
+#p-add{max-height:56vh;overflow-y:auto;scrollbar-width:none}
+.in{width:100%;padding:.65rem .8rem;border-radius:.5rem;background:#1c1c1c;border:1px solid #444;color:#fff;font-size:1rem;display:block}
+.in:focus{outline:2px solid #f5c84b}
+.mb{margin-bottom:.5rem}
+.rowf{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.5rem}
+.btn{padding:.6rem 1rem;border-radius:.5rem;background:#b3121a;color:#fff;font-weight:700;border:0;font-size:.95rem;display:inline-block}
+.btn:focus{outline:2px solid #f5c84b}
+.b2{background:#333}
+.bt{background:rgba(0,0,0,.65)}
+.sm{font-size:.8rem;color:#a3a3a3;margin:.4rem 0}
+.ab{display:flex;align-items:center;gap:1rem;font-size:1.3rem;font-weight:800;padding:.6rem 0}
+.ab input{width:36px;height:36px;accent-color:#e11d2e;flex:none}
+.ab input:focus{outline:3px solid #f5c84b}
+#p-add.kbo{max-height:72vh}
+#kb{margin:.2rem 0 .6rem}
+.kr{display:flex;gap:.25rem;margin-bottom:.25rem}
+.kk{flex:1;min-width:0;padding:.6rem 0;border-radius:.4rem;background:#2a2a2a;color:#fff;border:0;font-size:1.05rem;font-weight:700;text-align:center}
+.kk:focus{outline:3px solid #f5c84b;background:#5c0508}
+.kk.sp{background:#444;font-size:.8rem}
+.kk.go2{background:#b3121a}
+#stat{padding:0 .75rem .25rem;font-size:.875rem;color:#a3a3a3}
+#list{flex:1;min-height:0;overflow-y:auto;padding:0 .5rem 1.5rem;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}
+.rw{display:flex;align-items:center;content-visibility:auto;contain-intrinsic-size:auto 52px}
+.ch{display:flex;align-items:center;gap:.75rem;flex:1;min-width:0;padding:.55rem .6rem;border-radius:.5rem;text-align:left;background:transparent;border:0;color:#fff;font-size:1rem}
+.ch:hover,.ch:focus{background:#3a0b0e;outline:2px solid #f5c84b}
+.ch.on{background:#5c0508}
+.ch img,.ch .ph{width:36px;height:36px;object-fit:contain;flex:none}
+.ch span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st{font-size:1.4rem;padding:.4rem .45rem;color:#f5c84b;background:transparent;border:0;flex:none}
+.st:focus{outline:2px solid #f5c84b}
+.st.sr{color:#ff2b37}
+.gh{position:sticky;top:0;background:#0d0d0d;color:#f5c84b;font-weight:700;padding:.5rem .6rem;font-size:.85rem;z-index:1}
+#mine-tabs{display:flex;gap:.4rem;margin-bottom:.5rem}
+.mtab{flex:1;padding:.55rem 0;border-radius:.5rem;background:#262626;border:1px solid #444;color:#ddd;font-weight:800;font-size:.95rem;text-align:center}
+.mtab.has{border-color:#f5c84b;color:#fff}
+.mtab.on{background:linear-gradient(180deg,#ffe58a,#e0a114);color:#2a0204;border-color:#ffe58a}
+.mtab:focus{outline:2px solid #fff}
+#del-bar{padding:0 .75rem .4rem}
+.del-btn{width:100%;padding:.5rem .75rem;border-radius:.5rem;background:#7a0000;color:#fff;border:1px solid #ff5a5a;font-weight:700;font-size:.85rem}
+.del-btn:focus{outline:2px solid #f5c84b}
+#mine-cards{margin-top:.5rem;display:flex;flex-direction:column;gap:.45rem}
+.mcard{display:flex;align-items:center;gap:.5rem;padding:.6rem;border-radius:.5rem;background:#1c1c1c;border:1px solid #444}
+.mcard-main{flex:1;min-width:0;text-align:left;background:transparent;border:0;color:#fff;padding:0;cursor:pointer}
+.mcard-main:focus{outline:2px solid #f5c84b}
+.mcard-title{display:block;font-size:1.1rem;font-weight:800;color:#f5c84b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcard-meta{display:block;font-size:.78rem;color:#bdbdbd;margin-top:.15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes sh{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@keyframes glow{0%,100%{filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}50%{filter:drop-shadow(0 0 26px rgba(255,214,102,.9))}}
+@media(min-width:700px){.t1{font-size:4.5rem}.t2{font-size:1.4rem}}
+</style>
+</head>
+<body>
+
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<defs>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#f5b81c"/><stop offset=".7" stop-color="#c98a0a"/><stop offset="1" stop-color="#ffd966"/></linearGradient>
+<linearGradient id="silv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#aab2bd"/><stop offset=".7" stop-color="#eef1f5"/><stop offset="1" stop-color="#7f8894"/></linearGradient>
+<symbol id="logo" viewBox="0 0 100 100">
+<line x1="30" y1="30" x2="84" y2="84" stroke="#3a0508" stroke-width="11.5"/>
+<line x1="30" y1="30" x2="84" y2="84" stroke="url(#gold)" stroke-width="10"/>
+<rect x="10" y="20" width="34" height="14" rx="2" fill="url(#gold)" stroke="#3a0508" stroke-width=".8" transform="rotate(-45 27 27)"/>
+<line x1="22" y1="72" x2="8" y2="87" stroke="#3a0508" stroke-width="9.5" stroke-linecap="round"/>
+<line x1="22" y1="72" x2="8" y2="87" stroke="url(#silv)" stroke-width="8" stroke-linecap="round"/>
+<path d="M38 8C80 10 100 48 66 74C52 84 34 80 20 72C50 74 70 60 72 44C73 28 60 14 38 8Z" fill="url(#silv)" stroke="#3a0508" stroke-width=".8"/>
+<path d="M0-7L1.4-1.4L7 0L1.4 1.4L0 7L-1.4 1.4L-7 0L-1.4-1.4Z" fill="#fff" transform="translate(62 17)"/>
+<path d="M0-7L1.4-1.4L7 0L1.4 1.4L0 7L-1.4 1.4L-7 0L-1.4-1.4Z" fill="#fff" transform="translate(22 21) scale(.8)"/>
+<path d="M0-7L1.4-1.4L7 0L1.4 1.4L0 7L-1.4 1.4L-7 0L-1.4-1.4Z" fill="#fff" transform="translate(27 66) scale(.7)"/>
+</symbol>
+</defs>
+</svg>
+
+<div id="app">
+  <video id="v" autoplay playsinline preload="auto"></video>
+  <div id="spin"></div>
+
+  <div id="splash">
+    <svg id="lg"><use href="#logo" xlink:href="#logo" width="100%" height="100%"/></svg>
+    <h1 class="t1 gold">HECHONA TV</h1>
+    <p class="t2">AÚN TENEMOS PATRIA CIUDADANOS</p>
+    <div class="pb"><div class="bar"></div></div>
+    <p class="hint">Toca la pantalla o pulsa OK para ver los canales</p>
+  </div>
+
+  <div id="toast"></div>
+  <div id="err"></div>
+
+  <div id="top">
+    <button id="pv" class="btn bt" aria-label="Canal anterior">◀</button>
+    <button id="nx" class="btn bt" aria-label="Canal siguiente">▶</button>
+    <button id="bf" class="btn bt" aria-label="Pantalla completa">⛶</button>
+  </div>
+
+  <aside id="drawer">
+    <div class="hd">
+      <div class="lgb"><svg><use href="#logo" xlink:href="#logo" width="100%" height="100%"/></svg></div>
+      <div class="hn gold">HECHONA TV</div>
+      <button id="cx" class="btn b2" style="margin-left:auto" aria-label="Cerrar menú">✕</button>
+    </div>
+    <div class="pad"><input id="q" class="in" type="search" placeholder="Buscar canal…" autocomplete="off"></div>
+    <div id="tabs"></div>
+
+    <div id="p-auto" class="hide">
+      <label class="ab"><input type="checkbox" id="chk"><span id="abt"></span></label>
+      <p class="sm">☑ Marcado = EJECUTAR al inicio · ☐ En blanco = NO ejecutar.</p>
+      <p class="sm">Marcado: HECHONA TV abre directo en el último canal visto, sin pantalla de espera.</p>
+      <p class="sm">Una página web no puede encender sola la TV. Para que arranque al prenderla: guarda esta dirección como PÁGINA DE INICIO del navegador del Hisense, o elige el navegador en la opción "App al encender" si tu modelo la tiene.</p>
+    </div>
+
+    <div id="p-add" class="hide">
+      <div id="mine-tabs">
+        <button class="mtab" data-m="0">1</button>
+        <button class="mtab" data-m="1">2</button>
+        <button class="mtab" data-m="2">3</button>
+        <button class="mtab" data-m="3">4</button>
+        <button class="mtab" data-m="4">5</button>
+      </div>
+      <div id="mine-overview">
+        <input id="nombre_lista" class="in mb" type="text" maxlength="60" placeholder="Nombre de la lista (ej. Lista Chile)…" autocomplete="off">
+        <div class="rowf">
+          <button id="kt" class="btn b2">⌨ Teclado</button>
+          <button id="rl" class="btn">⟳ ACTUALIZAR</button>
+          <button id="mine-sort" class="btn b2" type="button">Ordenar A-Z</button>
+        </div>
+        <div id="kb" class="hide"></div>
+        <textarea id="txt" class="in mb" rows="2" placeholder="Pega enlace GitHub, Gist o RAW…"></textarea>
+        <button id="gt" class="btn b2">Cargar texto</button>
+        <div id="cnt" class="sm"></div>
+        <div id="mine-cards"></div>
+      </div>
+    </div>
+
+    <div id="del-bar" class="hide">
+      <button id="back-mine" class="btn b2 mb hide" style="width:100%" type="button">← Volver a Mis Listas</button>
+      <button id="del-list" class="del-btn">🗑 Eliminar esta lista</button>
+    </div>
+
+    <div id="stat"></div>
+    <div id="list"></div>
+  </aside>
+</div>
+
+<script type="text/plain" id="superdata">
+Aurora Media Films (GT)|https://cdn.streamhispanatv.net:3417/live/auroramflive.m3u8
+Cine | Familiar (LATAM)|http://181.78.23.26:45000/play/a03u
+Cine | Premium (LATAM)|http://181.78.23.26:45000/play/a03x
+Cine Western | Samsung TV Plus (ES)|https://jmp2.uk/stvp-ES2300005G7
+Ent | 40 Media Group (AR)|https://cdn.40mediagroup.com/live/c7eds/ENT_Channel/SA_LIVE_hls_enc/master.m3u8
+Ent | Family (AR)|https://cdn.global.elektamedia.com/live/c7eds/ENT_Family/SA_LIVE_hls_enc/master.m3u8
+Ent | Clasics (AR)|https://cdn.40mediagroup.com/live/c7eds/ENT_Classics/SA_LIVE_hls_enc/master.m3u8
+Ent | Comedy (AR)|https://cdn.40mediagroup.com/live/c7eds/Totalmusic_Dance/SA_LIVE_hls_enc/master.m3u8
+Ent | Drama (AR)|https://cdn.40mediagroup.com/live/c7eds/ENT_Drama/SA_LIVE_hls_enc/master.m3u8
+Ent | Extreme (AR)|https://cdn.40mediagroup.com/live/c7eds/Totalmusic_Concerts/SA_LIVE_hls_enc/master.m3u8
+Ent | Life (AR)|https://cdn.40mediagroup.com/live/c7eds/ENT_Life/SA_LIVE_hls_enc/master.m3u8
+Ent | Movies (AR)|https://cdn.40mediagroup.com/live/c7eds/ENT_Movies/SA_LIVE_hls_enc/master.m3u8
+Entertainment Play | Classic (PE)|https://video02.logicahost.com.br/classic/classic/playlist.m3u8
+Entertainment Play | Family (PE)|https://cablered.iptvperu.tv:1936/cablered/tvcariocainternacional.stream/playlist.m3u8
+FMTV | Super Classic (EC)|https://s2.tvdatta.com:3307/hybrid/play.m3u8
+Grjngo | Películas del Oeste | Plex (ES)|https://amogonetworx-grjngo-2-eu.plex.wurl.tv/2000.m3u8
+Grjngo | Películas del Oeste | Samsung TV Plus | Opción 2 (ES)|https://jmp2.uk/stvp-ESBC2700002LO
+MAXTV | Movies (LATAM)|https://tvstreaming.albpo.com/memfs/8d987761-7923-4532-a95d-20723ae95374.m3u8
+Mega Cine TV (RD)|https://cnn.hostlagarto.com/megacinetv/index.m3u8
+Orbit (RD)|https://cnn.hostlagarto.com/orbittv/tracks-v1a1/mono.m3u8
+Wester (PE)|https://cablered.iptvperu.tv:1936/cablered/west/playlist.m3u8
+Westerns | Pluto TV (US)|https://jmp2.uk/stvp-USBA300005MK
+Xtrema | Cine Acción (LATAM)|https://stmv6.voxtvhd.com.br/cineaccion/cineaccion/playlist.m3u8
+HBO (LATAM)|http://corgol.com@45.228.234.30:16000/play/a008
+HBO | Opción 3 (LATAM)|http://45.171.64.30:6060/play/a00h/index.m3u8
+HBO | 2 (LATAM)|http://corgol.com@45.228.234.30:16000/play/a009
+HBO | 2 | Opción 2 (LATAM)|http://168.228.44.241:9997/play/a00c/index.m3u8
+HBO | 2 | Opción 3 (LATAM)|http://45.171.64.30:6060/play/a00i/index.m3u8
+HBO | Plus (LATAM)|http://45.228.234.30:16000/play/a00a/index.m3u8
+HBO | Plus | Opción 2 (LATAM)|http://corgol.com@45.228.234.30:16000/play/a00a
+HBO | Plus | Opción 3 (LATAM)|http://200.115.120.1:8000/play/ca137/index.m3u8
+HBO | Plus | Opción 4 (LATAM)|http://168.228.44.241:9997/play/a00d/index.m3u8
+HBO | Plus | Opción 5 (LATAM)|http://45.171.64.30:6060/play/a00j/index.m3u8
+HBO | Family (LATAM)|http://181.205.130.194:4000/play/a0dr
+HBO | Family | Opción 2 (LATAM)|http://45.228.234.30:16000/play/a00b/index.m3u8
+HBO | Family | Opción 3 (LATAM)|http://200.115.120.1:8000/play/ca135/index.m3u8
+HBO | Family | Opción 4 (LATAM)|http://168.228.44.241:9997/play/a00e/index.m3u8
+HBO | Family | Opción 5 (LATAM)|http://45.171.64.30:6060/play/a00k/index.m3u8
+HBO | Xtreme (LATAM)|http://190.60.37.118:4000/play/a03z
+HBO | Xtreme | Opción 2 (LATAM)|http://45.228.234.30:16000/play/a00c/index.m3u8
+HBO | Xtreme | Opción 3 (LATAM)|http://corgol.com@45.228.234.30:16000/play/a00c
+HBO | Xtreme | Opción 4 (LATAM)|http://168.228.44.241:9997/play/a00f/index.m3u8
+HBO | Xtreme | Opción 5 (LATAM)|http://45.171.64.30:6060/play/a00l/index.m3u8
+HBO | Mundi (LATAM)|http://200.115.120.1:8000/play/ca136/index.m3u8
+HBO | Signature (LATAM)|http://200.115.120.1:8000/play/ca139/index.m3u8
+Cinecanal (LATAM)|http://181.78.23.26:45000/play/a006
+Cinecanal | Opción 2 (LATAM)|http://181.205.130.194:4000/play/a06e
+Cinecanal | Opción 3 (LATAM)|http://138.121.15.230:9002/CINECANAL/index.m3u8
+Cinecanal | Opción 4 (LATAM)|http://168.228.44.241:9997/play/a03d/index.m3u8
+Cinecanal | Opción 5 (LATAM)|https://cablered.iptvperu.tv:1936/cablered/cinecanal_new/playlist.m3u8
+Cinemax (LATAM)|http://181.78.23.26:45000/play/a02y
+Cinemax | Opción 2 (LATAM)|http://168.228.44.241:9997/play/a02r/index.m3u8
+Cinemax | Diferido (LATAM)|http://200.115.120.1:8000/play/ca122/index.m3u8
+Cinemax | Diferido | Opción 2 (LATAM)|http://corgol.com@45.228.234.30:16000/play/a027
+Cinemax | Diferido 2 (LATAM)|http://45.171.64.30:6060/play/a04a/index.m3u8
+Space (LATAM)|http://45.228.234.30:16000/play/a02e/index.m3u8
+Space | Opción 2 (LATAM)|http://168.228.44.241:9997/play/a02x/index.m3u8
+Space | Opción 3 (LATAM)|https://cablered.iptvperu.tv:1936/cablered/space_new/playlist.m3u8
+Space | Diferido (LATAM)|http://181.78.23.26:45000/play/a031
+Space | Opción 2 (LATAM)|http://200.10.30.241:8000/play/a01m/index.m3u8
+Multipremier | Opción 2 (LATAM)|http://200.115.120.1:8000/play/ca026/index.m3u8
+Multipremier | Opción 3 (LATAM)|http://168.228.44.241:9997/play/a02p/index.m3u8
+MC | Multicinema (LATAM)|http://168.228.44.241:9997/play/a08t/index.m3u8
+MC | Multicinema | Opción 2 (LATAM)|http://45.171.64.30:6060/play/a05q/index.m3u8
+Studio Universal (LATAM)|http://corgol.com@45.228.234.30:16000/play/a028
+Studio Universal | Opción 3 (LATAM)|http://168.228.44.241:9997/play/a064/index.m3u8
+Studio Universal | Opción 4 (LATAM)|http://45.171.64.30:6060/play/a02b/index.m3u8
+Universal | Cinema | Este (LATAM)|http://45.228.234.30:16000/play/a06c/index.m3u8
+Universal | Cinema | Opción 2 (LATAM)|http://168.228.44.241:9997/play/a01p/index.m3u8
+Universal | Cinema | Oeste (LATAM)|http://200.115.120.1:8000/play/ca145/index.m3u8
+Sony Channel (LATAM)|http://181.78.23.26:45000/play/a02z
+Sony Channel | Opción 2 (LATAM)|http://200.10.30.241:8000/play/a02y/index.m3u8
+Sony Channel | Opción 3 (LATAM)|http://45.228.234.30:16000/play/a01b/index.m3u8
+Sony Channel | Opción 4 (LATAM)|http://138.121.15.230:9002/SONY/index.m3u8
+Sony Channel | Opción 5 (LATAM)|http://168.228.44.241:9997/play/a03c/index.m3u8
+Sony | Cine (LATAM)|https://a-cdn.klowdtv.com/live1/cine_720p/playlist.m3u8
+Sony | Movies (LATAM)|http://45.228.234.30:16000/play/a05f/index.m3u8
+Sony | Movies | Opción 2 (LATAM)|http://168.228.44.241:9997/play/a01a/index.m3u8
+Sony | One | Cinema (LATAM)|https://55a8e146e2a14a0288735149357b44c0.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/LG-mx_SonyOneCinema/playlist.m3u8
+Golden (LATAM)|http://181.78.23.26:45000/play/a04c
+Golden | Opción 2 (LATAM)|http://45.228.234.30:16000/play/a06k/index.m3u8
+Golden | Opción 3 (LATAM)|http://181.78.12.119:16123/play/ch46/index.m3u8
+Golden | Opción 4 (LATAM)|http://45.171.64.30:6060/play/a013/index.m3u8
+Golden | Edge | Opción 2 (LATAM)|http://181.78.12.119:16123/play/ch47/index.m3u8
+Golden | Premier 1 (LATAM)|http://168.228.44.241:9997/play/a06m/index.m3u8
+Golden | Premier 2 (LATAM)|http://168.228.44.241:9997/play/a06n/index.m3u8
+Star Channel (LATAM)|http://181.78.23.26:45000/play/a008
+Star Channel | Opción 2 (LATAM)|http://181.205.130.194:4000/play/a06k
+Star Channel | Opción 3 (LATAM)|http://45.228.234.30:16000/play/a01n/index.m3u8
+Star Channel | Opción 4 (LATAM)|http://190.61.47.54:8000/play/a035/index.m3u8
+Star Channel | Opción 5 (LATAM)|http://168.228.44.241:9997/play/a03a/index.m3u8
+Star Channel | Diferido (LATAM)|https://cablered.iptvperu.tv:1936/cablered/starchannel_new/playlist.m3u8
+Warner (LATAM)|http://181.205.130.194:4000/play/a07f
+Warner | Opción 2 (LATAM)|http://200.115.120.1:8000/play/ca072/index.m3u8
+Warner | Opción 3 (LATAM)|http://45.228.234.30:16000/play/a01o/index.m3u8
+Warner | Opción 4 (LATAM)|http://168.228.44.241:9997/play/a03b/index.m3u8
+Warner | Opción 5 (LATAM)|http://45.171.64.30:6060/play/a03b/index.m3u8
+AMC (LATAM)|http://168.228.44.241:9997/play/a03y/index.m3u8
+AMC | Opción 2 (LATAM)|http://181.78.12.119:16123/play/ch13/index.m3u8
+AMC | Opción 3 (LATAM)|http://45.171.64.30:6060/play/a051/index.m3u8
+FX (LATAM)|http://181.78.23.26:45000/play/a032
+FX | Opción 2 (LATAM)|http://181.78.12.119:16123/play/ch08/index.m3u8
+FX | Opción 3 (LATAM)|http://168.228.44.241:9997/play/a032/index.m3u8
+FX | Opción 4 (LATAM)|https://cablered.iptvperu.tv:1936/cablered/fx_new/playlist.m3u8
+Cine Acción|https://jmp2.uk/plu-5f1ac2591dd8880007bb7d6d.m3u8
+Cine Estelar|https://jmp2.uk/plu-5f1ac1f1b66c76000790ef27.m3u8
+Western|https://jmp2.uk/plu-6385e82900ab2e000768a058.m3u8
+Estrellas de Acción|https://jmp2.uk/plu-5e972a21ad709d00074195ba.m3u8
+Cine Acción|https://jmp2.uk/plu-5dcb62e63d4d8f0009f36881.m3u8
+Cine Estelar|https://jmp2.uk/plu-5dcde437229eff00091b6c30.m3u8
+Series|https://jmp2.uk/plu-5dcde1317578340009b751d0.m3u8
+Rookie Blue: Policías Novatos|https://jmp2.uk/plu-64ff270f30ab3300084e259c.m3u8
+Sony One | Escape Perfecto|https://jmp2.uk/plu-662bf39756fc840008f25cb9.m3u8
+Canal 3 | Pinamar (AR)|https://intelincloud01.com.ar/hls/cn3/index.m3u8
+Canal 12 | Metro TV (AR)|https://streamtv12.ddns.net:5443/LiveApp/streams/193945633734205616732920.m3u8
+Cosmos TV (AR)|https://tv.mediacp.eu:19360/cosmos/cosmos.m3u8
+NEO TV (AR)|https://videostream.shockmedia.com.ar:19360/neotvdigital/neotvdigital.m3u8
+TeleJunín (AR)|https://videostream.shockmedia.com.ar:19360/telejunin/telejunin.m3u8
+TV Show | Oruro (BO)|http://tv.istbolivia.com:1935/tvshow/tvshow/playlist.m3u8
+Zoy TV | Sports (BO)|https://fl1004.bozztv.com/ssh101/zoytvsports/index.m3u8
+Canal 2 | Quellon (CL)|https://unlimited1-cl-isp.dps.live/tvquellon/tvquellon.smil/tvquellon/livestream1/chunks.m3u8
+Enfoque Digital TV (CL)|https://5eaccbab48461.streamlock.net:1936/8074/8074/chunklist_w828842357.m3u8
+La Melinkana (CL)|https://v1.tustreaming.cl/melinkana/index.m3u8
+360 RFTV (CR)|https://acceso.mediosdecostarica.com:3638/live/360rftvcrlive.m3u8
+Costa Rica Channel (CR)|https://video0.rogohosting.com:19360/8006/8006.m3u8
+Garabito TV | Puntarenas (CR)|https://59ef525c24caa.streamlock.net/garabitoTV/garabitotv/playlist.m3u8
+Guatuso TV | Cinema (CR)|https://5cf4a2c2512a2.streamlock.net/8172/8172/playlist.m3u8
+Limón TV (CR)|http://k4.usastreams.com/limontv1/limontv1/chunklist_w1958710633.m3u8
+LSTV | Los Santos TV (CR)|https://lstv.duckdns.org:449/hls/lstv.m3u8
+Norte Informativo (CR)|https://videohd.live:19360/8076/8076.m3u8
+Nicoya TV (CR)|https://59ef525c24caa.streamlock.net/nicoyatv/nicoyatv/playlist.m3u8
+STV | San Vito (CR)|https://lstv.duckdns.org:449/hls/stv.m3u8
+SVCR | Sarapiqui Visión (CR)|https://acceso.mediosdecostarica.com:3134/live/sstv2372live.m3u8
+Tele + (CR)|https://acceso.mediosdecostarica.com:3192/hybrid/play.m3u8
+TeleSur (CR)|https://s1.tvdatta.com:3582/live/telesurlive.m3u8
+Latacunga TV (EC)|https://stmv1.voxtvhd.com.br/latacungatv/latacungatv/playlist.m3u8
+A1 TV (PE)|https://vivatv.juanjuiserver.com:3251/live/a1televisionlive.m3u8
+ABC TeleShow (PE)|https://live-evg10.tv360.bitel.com.pe/bitel/abctv/playlist.m3u8
+ABC TV (PE)|https://live-evg8.tv360.bitel.com.pe/bitel/abctelevisionSRT/playlist.m3u8
+Eco TV (PE)|https://stream.ecoperu.tv/ECOTV/tracks-v1a1/mono.m3u8
+Eco TV | Opción 2 (PE)|https://live-evg8.tv360.bitel.com.pe/bitel/ecotv2/playlist.m3u8
+E Max (PE)|https://vs20.live.opencaster.com/emaxtelevision_2a1a1467/index.m3u8
+Fillka TV (PE)|https://live-evg5.tv360.bitel.com.pe/bitel/fillkaSRT-TRA/chunks.m3u8
+Max TV (PE)|https://srt.grupolimalive.com:8081/maxtv/video.m3u8
+Norselva | RTV (PE)|https://live.obslivestream.com/norselvatv/index.m3u8
+RTV Explorer (PE)|https://live.obslivestream.com:443/rtvxplorer/index.m3u8
+Rumba (PE)|https://live-evg7.tv360.bitel.com.pe/bitel/rumba/playlist.m3u8
+Ultra TV (PE)|https://micanal.ovh/livestreams/82.Y5V0JHNSYGDA.m3u8
+Wo Digital (PE)|https://live-evg10.tv360.bitel.com.pe/bitel/WODigitalSRT/chunks.m3u8
+Canal 36 | Cotubarama TV (RD)|https://host.streamingnation.live/p/3588/hybrid/play.m3u8
+DTV | Dominio TV (RD)|https://s.emisoras.tv:8081/dtv/index.m3u8
+Guaymate TV (RD)|https://fl1002.bozztv.com/ssh101/guaymatetv/tracks-v1a1/mono.m3u8
+Nitida TV (RD)|https://ed18ov.live.opencaster.com/bznudxxdtppv/index.m3u8
+Nitida TV | Opción 2 (RD)|https://vs20.live.opencaster.com/bznudxxdtppv/index.m3u8
+Ready (RD)|https://streaming.telecablecentral.com.do/ReadyTV/ReadyHD/playlist.m3u8
+San Isidro TV (RD)|https://rdn.essastream.com:3160/live/sanisidrotvlive.m3u8
+TS | Telesiglo | Dan TV (RD)|https://vdo2.streamgato.us:3562/live/dantvlive.m3u8
+</script>
+<script type="text/plain" id="smartdata">
+#Películas | Series
+Grjngo | Películas del Oeste | Plex (ES)|https://amogonetworx-grjngo-2-eu.plex.wurl.tv/2000.m3u8
+#SPAIN
+Grjngo HD|https://86ebcafef90e449fbb9439c196e7d149.mediatailor.us-east-1.amazonaws.com/v1/master/0fb304b2320b25f067414d481a779b77db81760d/RakutenTV-es_GrjngoPeliculasDelOeste-1/playlist.m3u8
+#General
+Grjgngo|https://amogonetworx-grjngo-2-eu.plex.wurl.tv/2000.m3u8
+#Otros
+Grjngo Spain (720p)|https://amogo-networx-grjngopelculasdeloeste-1-es.rakuten.wurl.tv/playlist.m3u8
+#Movies
+Zylo Cine Western (1080p)|https://d2nq34q0i1r3la.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-awohw8g217ho8/CineWestern_ES.m3u8
+#Peru
+WEST (1080p)|https://cablered.iptvperu.tv:1936/cablered/west/playlist.m3u8
+#Animados | Variado
+Best Clásicos TV (CR)|https://acceso.mediosdecostarica.com:3873/hybrid/play.m3u8
+Fmh | Movies (LATAM)|http://190.60.39.221:8000/play/a01y/index.m3u8
+Mi Televisión Clásica (LATAM)|https://mitv.getstreamhosting.com:1936/live/live/playlist.m3u8
+Multivox | Retro Cartoons (LATAM)|https://vtm1.msinteractiva.com/multivoxretcartoon/multivoxretcartoon/playlist.m3u8
+Pantalla Clásica (EC)|https://live20.bozztv.com/akamaissh101/ssh101/pantallaclasics/playlist.m3u8
+Retro Plus | Películas | Señal 3 (CL)|https://tls-cl.cdnz.cl/retroplustvtres/live/playlist.m3u8
+Retro TV Online (CR)|https://live20.bozztv.com/akamaissh101/ssh101/retrotvcr2025/playlist.m3u8
+RLO | Radio Lado Oscuro TV (CL)|https://stmv7.voxtvhd.com.br/catto5860/catto5860/playlist.m3u8
+Tigueritos (LATAM)|https://ss2.tvrdomi.com:1936/tigueritostv/tigueritostv/playlist.m3u8
+#Películas | Series
+Aurora Media Films (GT)|https://cdn.streamhispanatv.net:3417/live/auroramflive.m3u8
+FMTV | Super Classic (EC)|https://s2.tvdatta.com:3307/hybrid/play.m3u8
+Mega Cine TV (RD)|https://cnn.hostlagarto.com/megacinetv/index.m3u8
+#CINE PREMIUM
+MULTIPREMIER|http://vivamax.space/live/Ju9eDkATeP/WE8tG5P76w/300136.m3u8
+#Chile
+Canal 2 | Quellon (CL)|https://unlimited1-cl-isp.dps.live/tvquellon/tvquellon.smil/tvquellon/livestream1/chunks.m3u8
+La Melinkana (CL)|https://v1.tustreaming.cl/melinkana/index.m3u8
+#Costa Rica 🇨🇷
+360 RFTV (CR)|https://acceso.mediosdecostarica.com:3638/live/360rftvcrlive.m3u8
+Costa Rica Channel (CR)|https://video0.rogohosting.com:19360/8006/8006.m3u8
+LSTV | Los Santos TV (CR)|https://lstv.duckdns.org:449/hls/lstv.m3u8
+STV | San Vito (CR)|https://lstv.duckdns.org:449/hls/stv.m3u8
+SSTV | Sarapiqui Streming Television (CR)|https://acceso.mediosdecostarica.com:3134/live/sstv2372live.m3u8
+TeleSur (CR)|https://s1.tvdatta.com:3582/live/telesurlive.m3u8
+#Guatemala
+TVS Retro | Guatemala (GT)|https://cdn.streamhispanatv.net:3531/live/tvsretrogtlive.m3u8
+Visión TV | Sololá (GT)|https://cdn.streamhispanatv.net:3076/live/visiontvlive.m3u8
+#Paraguay
+Mi TV (PY)|https://rds3.desdeparaguay.net/mitv/mitv/chunklist_w1979950715.m3u8
+#Perú
+Mo Channel (PE)|https://cloudvideo.servers10.com:8081/8070/index.m3u8
+#República Dominicana
+DTV | Dominio TV (RD)|https://s.emisoras.tv:8081/dtv/index.m3u8
+#JOVENES Y ADULTOS
+Invasiva Media HD|https://stream.invasivamedia.workers.dev/hls/live.m3u8
+#Familiares
+Mi TV Television Clasica|https://mitv.getstreamhosting.com:1936/live/live/playlist.m3u8
+TV Retro Palmares|https://lbgo.bozztv.com/ssh101/ssh101/tvretropalmares/playlist.m3u8
+TV Retro Palmares (Opcion 2)|https://lbgo.bozztv.com/ssh101/ssh101/tvretropalm2020/playlist.m3u8
+ENT Family HD|https://cdn.global.elektamedia.com/live/c7eds/ENT_Family/SA_LIVE_hls_enc/master.m3u8
+Retro TV HD|https://lbgo.bozztv.com/ssh101/ssh101/retrotvcr2025/playlist.m3u8
+TVS Retro HD|https://cdn.streamhispanatv.net:3531/live/tvsretrogtlive.m3u8
+Autonoma TV HD|https://wifispeed.trapemn.tv:1936/comunales/autonoma-tv/playlist.m3u8
+Tigueritos TV|https://ss2.tvrdomi.com:1936/tigueritostv/tigueritostv/playlist.m3u8
+#LATINOAMERICA
+STV HD|https://lstv.duckdns.org:449/hls/stv.m3u8
+Costa Rica Channel HD|https://video0.rogohosting.com:19360/8006/8006.m3u8
+Telesiglo HD|https://cnn.hostlagarto.com/telesiglo/index.m3u8
+Mega Cine TV HD|https://cnn.hostlagarto.com/megacinetv/playlist.m3u8
+Retro Plus TV 3 HD|https://tls-cl.cdnz.cl/retroplustvtres/live/playlist.m3u8
+Frata TV|https://vdopanel.jlahozconsulting.com:3706/hybrid/play.m3u8
+360 RFTV|https://acceso.mediosdecostarica.com:3638/live/360rftvcrlive.m3u8
+Imperio TV HD|https://lbgo.bozztv.com/ssh101/ssh101/imperiotvcanal6/chunks.m3u8
+Aurora Media Films|https://cdn.streamhispanatv.net:3417/live/auroramflive.m3u8
+ENT Channel HD|https://cdn.global.elektamedia.com/live/c7eds/ENT_Channel/SA_LIVE_hls_enc/master.m3u8
+FMTV HD|https://s2.tvdatta.com:3307/live/fmtvmatrizlive.m3u8
+Neo TV Argentina|https://videostream.shockmedia.com.ar:19360/neotvdigital/neotvdigital.m3u8
+Telesur Costa Rica HD|https://s1.tvdatta.com:3582/live/telesurlive.m3u8
+Cascara TV|https://ss2.tvrdomi.com:1936/cascaratv/cascaratv/playlist.m3u8
+#General
+MI TV  (series)|https://mitv.getstreamhosting.com:1936/live/live/chunklist_w1917734841.m3u8
+STV (Series)|https://lstv.duckdns.org:449/hls/stv.m3u8
+TIGUERITOS (Adolescente)|https://ss2.tvrdomi.com:1936/tigueritostv/tigueritostv/playlist.m3u8
+NeoTV Digital (peliculas)|https://videostream.shockmedia.com.ar:19360/neotvdigital/neotvdigital.m3u8
+Enfoque Digital (regional)  (chile)|https://5eaccbab48461.streamlock.net:1936/8074/8074/playlist.m3u8
+TV Quellón (regional) (chile)|https://pantera1-100gb-cl-movistar.dps.live/tvquellon/tvquellon.smil/playlist.m3u8
+Radio Lado Oscuro TV (chile)|https://stmv7.voxtvhd.com.br/catto5860/catto5860/playlist.m3u8?PlaylistM3UCL
+Tele Selva | PERU|https://7.innovatestream.pe:19360/tvnoticiassatipo/tvnoticiassatipo.m3u8?PlaylistM3UCL
+IMPERIO TV|https://live20.bozztv.com/akamaissh101/ssh101/imperiotvcanal6/chunks.m3u8
+PANTALLA CLASICA (SERIES)|https://live20.bozztv.com/akamaissh101/ssh101/pantallaclasics/chunks.m3u8
+TVS (Peliculas)|https://vcp10.myplaytv.com/tvs/tvs/chunklist_w1474821475.m3u8
+BEST CLASICOS TV (Series)|https://acceso.mediosdecostarica.com:3873/hybrid/play.m3u8
+folkloretv (Peru)|https://play.folkloretv.pe/StreamSD/tracks-v1a1/mono.m3u8
+ULTRA TV|https://micanal.ovh/livestreams/82.Y5V0JHNSYGDA.m3u8
+RETRO PLUS 3|https://tls-cl.cdnz.cl/retroplustvtres/live/chunklist_w1351996930.m3u8?PlaylistM3UCL
+TV RETRO PALMARES|https://live20.bozztv.com/akamaissh101/ssh101/tvretropalm2020/chunks.m3u8
+PANTALLA CLASICA|https://live20.bozztv.com/akamaissh101/ssh101/pantallaclasics/playlist.m3u8
+MI TV|https://mitv.getstreamhosting.com:1936/live/live/chunklist_w1917734841.m3u8
+TIGUERITOS TV|https://ss2.tvrdomi.com:1936/tigueritostv/tigueritostv/playlist.m3u8
+#Premium | Latino
+Space | Opción 2 (LATAM)|http://45.228.234.30:16000/play/a02e/index.m3u8
+Sony Channel | Opción 3 (LATAM)|http://45.228.234.30:16000/play/a01b/index.m3u8
+Sony | Cine (LATAM)|https://a-cdn.klowdtv.com/live1/cine_720p/playlist.m3u8
+Golden | Opción 2 (LATAM)|http://45.228.234.30:16000/play/a06k/index.m3u8
+Golden | Opción 3 (LATAM)|http://181.78.12.119:16123/play/ch46/index.m3u8
+Golden | Edge (LATAM)|http://190.11.225.124:5000/live/golden_hd/playlist.m3u8
+Star Channel | Opción 2 (LATAM)|http://181.205.130.194:4000/play/a06k
+Star Channel | Opción 3 (LATAM)|http://45.228.234.30:16000/play/a01n/index.m3u8
+Warner (LATAM)|http://181.205.130.194:4000/play/a07f
+Warner | Diferido (LATAM)|http://45.228.234.30:16000/play/a01o/index.m3u8
+AMC | Diferido (LATAM)|http://181.78.12.119:16123/play/ch13/index.m3u8
+AMC | Opción 2 (LATAM)|http://corgol.com@38.97.240.11:8000/play/a0b9
+FX (LATAM)|http://190.11.225.124:5000/live/fx_hd/playlist.m3u8
+FX | Opción 3 (LATAM)|http://181.78.12.119:16123/play/ch08/index.m3u8
+#Entretenimiento
+AMC|http://live.stablechannels.tv:80/live/yyofrymh/ndI819Fek5/13377.m3u8
+AMC Full HD|http://live.stablechannels.tv:80/live/yyofrymh/ndI819Fek5/9523.m3u8
+Cinecanal Full HD|http://live.stablechannels.tv:80/live/yyofrymh/ndI819Fek5/107.m3u8
+Cinemax|http://live.stablechannels.tv:80/live/yyofrymh/ndI819Fek5/13883.m3u8
+FX|http://live.stablechannels.tv:80/live/yyofrymh/ndI819Fek5/13480.m3u8
+Golden Edge|http://live.stablechannels.tv:80/live/yyofrymh/ndI819Fek5/13629.m3u8
+#CINE PREMIUM
+HBO XTREME|http://vivamax.space/live/Ju9eDkATeP/WE8tG5P76w/572654.m3u8
+GOLDEN PLUS|http://vivamax.space/live/Ju9eDkATeP/WE8tG5P76w/572630.m3u8
+GOLDEN EDGE|http://vivamax.space/live/Ju9eDkATeP/WE8tG5P76w/572627.m3u8
+STAR CHANNEL|http://vivamax.space/live/Ju9eDkATeP/WE8tG5P76w/572600.m3u8
+CINEMAX|http://vivamax.space/live/Ju9eDkATeP/WE8tG5P76w/572544.m3u8
+AMC|http://vivamax.space/live/Ju9eDkATeP/WE8tG5P76w/300165.m3u8
+CINECANAL|http://vivamax.space/live/Ju9eDkATeP/WE8tG5P76w/572542.m3u8
+FX|http://vivamax.space/live/Ju9eDkATeP/WE8tG5P76w/300128.m3u8
+#Premium | Latino
+HBO | Xtreme | Opción 3 (LATAM)|http://45.228.234.30:16000/play/a00c/index.m3u8
+HBO | Xtreme | Opción 2 (LATAM)|http://190.60.37.118:4000/play/a03z
+#CINE PREMIUM
+SPACE|http://vivamax.space/live/Ju9eDkATeP/WE8tG5P76w/300127.m3u8
+#Premium | Latino
+HBO | Plus (LATAM)|http://45.228.234.30:16000/play/a00a/index.m3u8
+#CINE PREMIUM
+HBO PLUS|http://vivamax.space/live/Ju9eDkATeP/WE8tG5P76w/300124.m3u8
+GOLDEN PREMIER 2|http://vivamax.space/live/Ju9eDkATeP/WE8tG5P76w/300120.m3u8
+#LATINOAMERICA
+Sony Cine HD|https://a-cdn.klowdtv.com/live1/cine_720p/playlist.m3u8
+#General
+SONY ACCION|https://de9yx47crxs6l.cloudfront.net/playlist.m3u8
+SONY CINE (peliculas)|https://a-cdn.klowdtv.com/live1/cine_720p/chunks.m3u8
+#CINE
+AMC|http://181.78.79.131:8000/play/a0tv
+AMC.hu|http://181.78.79.131:8000/play/a0ud
+AMC.hu|http://45.173.12.70:8000/play/a049
+AMC.hu|http://45.186.254.75:8000/play/a04g/index.m3u8
+CANAL 106 FX HD|http://45.5.118.152:8000/play/a0c8/index.m3u8
+CANAL 59 STAR CHANNEL HD|http://45.5.118.152:8000/play/a04m/index.m3u8
+CANAL 61 Golden|http://45.5.118.152:8000/play/a03p/index.m3u8
+CANAL 62 HBO HD|http://45.5.118.152:8000/play/a0bm/index.m3u8
+CANAL 63 SPACE|http://45.5.118.152:8000/play/a01t/index.m3u8
+CANAL 73 CINECANAL HD|http://45.5.118.152:8000/play/a04p/index.m3u8
+CINECANAL.HD.uy|http://181.78.82.130:8000/play/a0lv/index.m3u8
+CINECANAL.HD.uy|http://45.173.12.70:8000/play/a057
+Canal.Cinema.mx|http://45.5.118.152:8000/play/a07a/index.m3u8
+CineMAX.ro|http://45.173.12.70:8000/play/a06b
+Cinecanal.co|http://181.78.8.199:8000/play/a0bz/index.m3u8
+Cinecanal.co|http://181.78.79.131:8000/play/a0pp
+Cinecanal.co|http://45.186.254.75:8000/play/a083/index.m3u8
+FX HD|http://45.186.254.75:8000/play/a0ft/index.m3u8
+GOLDEN.HD.co|http://45.173.12.70:8000/play/a0ch
+GOLDEN.HD.co|http://45.186.254.75:8000/play/a034/index.m3u8
+Golden|http://45.186.254.75:8000/play/a0dg/index.m3u8
+Golden Edge|http://45.173.12.70:8000/play/a0d3
+Golden Edge|http://45.186.254.75:8000/play/a03i/index.m3u8
+HBO Mundi|http://45.173.12.70:8000/play/a0g0
+HBO Mundi|http://45.186.254.75:8000/play/a0bn/index.m3u8
+HBO.Family.hk|http://45.173.12.70:8000/play/a04v
+HBO.Family.hk|http://45.186.254.75:8000/play/a05c/index.m3u8
+HBO.Signature.br|http://45.173.12.70:8000/play/a0fz
+HBO.Signature.br|http://45.186.254.75:8000/play/a0a1/index.m3u8
+HBO.Signature.br|http://45.186.254.75:8000/play/a0bm/index.m3u8
+HBO.XTREME.HD..uy|http://181.78.79.131:8000/play/a0qy
+HBO.XTREME.HD..uy|http://45.173.12.70:8000/play/a04w
+HBO.XTREME.HD..uy|http://45.186.254.75:8000/play/a05d/index.m3u8
+HBO.hk|http://181.78.79.131:8000/play/a0uh
+HBO.hk|http://45.173.12.70:8000/play/a04b
+HBO.pl|http://45.173.12.70:8000/play/a0g7
+SONY.HD.uy|http://45.173.12.70:8000/play/a059
+SPACE|http://181.118.150.27:8000/play/a04g/index.m3u8
+SPACE.HD.uy|http://181.78.79.131:8000/play/a0q2
+SPACE.HD.uy|http://45.173.12.70:8000/play/a05d
+STAR.CHANNEL..uy|http://45.186.254.75:8000/play/a0f6/index.m3u8
+STAR.Channel.hr|http://45.173.12.70:8000/play/a05i
+Sony|http://45.186.254.75:8000/play/a0b7/index.m3u8
+Sony|http://45.186.254.75:8000/play/a0f4/index.m3u8
+Sony.Movie.cz|http://181.78.79.131:8000/play/a0to
+Sony.Movie.cz|http://181.78.79.131:8000/play/a0u0
+Studio.Universal.id|http://45.173.12.70:8000/play/a0ad
+UNIVERSAL.PREMIERE.HD.uy|http://45.5.118.152:8000/play/a0dn/index.m3u8
+Universal.nz|http://181.78.8.199:8000/play/a0ce/index.m3u8
+Warner.Channel.co|http://45.186.254.75:8000/play/a012/index.m3u8
+Warner.HD.vn|http://181.78.79.131:8000/play/a0pz
+Warner.HD.vn|http://45.173.12.70:8000/play/a05a
+#Movies
+Cinecanal South (1080p)|http://45.162.193.35/CINECANAL/index.m3u8
+#Otros
+Cinecanal HD|http://cdn-abc.xyz:2086/CanalesVen/NF8sq6nCEq/3480
+CineMax|http://cdn-abc.xyz:2086/CanalesVen/NF8sq6nCEq/3382
+#Premium | Latino
+Studio Universal | Opción 2 (LATAM)|http://38.44.109.41:8003/play/a03e
+#Otros
+AMC HD|http://cdn-abc.xyz:2086/CanalesVen/NF8sq6nCEq/3376
+FX HD|http://cdn-abc.xyz:2086/CanalesVen/NF8sq6nCEq/3502
+GOLDEN PREMIER|http://cdn-abc.xyz:2086/CanalesVen/NF8sq6nCEq/60240
+HBO 2 HD|http://cdn-abc.xyz:2086/CanalesVen/NF8sq6nCEq/3389
+HBO Family HD|http://cdn-abc.xyz:2086/CanalesVen/NF8sq6nCEq/3391
+HBO HD|http://cdn-abc.xyz:2086/CanalesVen/NF8sq6nCEq/3392
+Sony HD|http://cdn-abc.xyz:2086/CanalesVen/NF8sq6nCEq/3405
+Space HD|http://cdn-abc.xyz:2086/CanalesVen/NF8sq6nCEq/3407
+STAR CHANNEL|http://cdn-abc.xyz:2086/CanalesVen/NF8sq6nCEq/10010
+Warner Channel HD|http://cdn-abc.xyz:2086/CanalesVen/NF8sq6nCEq/3416
+#Entertainment
+FX Latin America South (720p)|http://72.1.184.5:8089/play/a05i/index.m3u8
+#VARIADOS
+FMH FAMILY|http://45.186.254.75:8000/play/a07l/index.m3u8
+FMH MOVIES|http://45.186.254.75:8000/play/a07j/index.m3u8
+#General
+360 RFTV (576p) [Geo-blocked]|https://acceso.mediosdecostarica.com:3638/live/360rftvcrlive.m3u8
+Autonoma TV|https://wifispeed.trapemn.tv:1936/comunales/autonoma-tv/playlist.m3u8
+Central TV (720p)|https://freya.mivideo.pro/centraltv/video.m3u8
+#Culture;Travel
+Costa Rica Channel (576p) [Not 24/7]|https://video0.rogohosting.com:19360/8006/8006.m3u8
+#Otros
+DeltaTV|https://tv2.bitstreaming.net:3539/live/deltanetlive.m3u8
+#Entertainment
+Emocion TV (720p)|https://v1.tustreaming.cl/emociontv/index.m3u8
+#General
+Enfoque Digital TV|https://5eaccbab48461.streamlock.net:1936/8074/8074/playlist.m3u8
+#Entertainment
+ENT Channel (720p)|https://cdn.global.elektamedia.com/live/c7eds/ENT_Channel/SA_LIVE_hls_enc/master.m3u8
+#Movies
+Estrellas de Acción|https://jmp2.uk/plu-5e972a21ad709d00074195ba.m3u8
+#General
+FRATA TV (1080p) [Not 24/7]|https://vdopanel.jlahozconsulting.com:3706/hybrid/play.m3u8
+GAMTV.cr (720p)|https://v2.azulstream.com:8081/gamtv/gamtv/index.m3u8
+Garabito TV (720p)|https://59ef525c24caa.streamlock.net/garabitoTV/garabitotv/playlist.m3u8
+Grande TV (720p) [Not 24/7]|https://live20.bozztv.com/akamaissh101/ssh101/grandetv2240/playlist.m3u8
+#Otros
+Invasiva TV (720p)|https://tv-omega-nine.vercel.app/hls/live.m3u8
+#Entertainment
+La Melinkana TV (720p)|https://v1.tustreaming.cl/melinkana/index.m3u8
+#Movies
+Pluto TV Cine Acción|https://jmp2.uk/plu-5dcb62e63d4d8f0009f36881.m3u8
+#Otros
+San Vito Television|https://stream.lamegatv.com/hls/sanvitotelevision/index.m3u8
+#General
+Sarapiqui TV (720p) [Not 24/7]|http://tiquiciatv.com:1935/stv/web/playlist.m3u8
+Telered Television (576p) [Geo-blocked]|https://k20.usastreams.com:8081/telered/index.m3u8
+TELESIGLO (1080p) [Not 24/7]|https://cnn.hostlagarto.com/telesiglo/tracks-v1a1/mono.m3u8
+#Otros
+TeleSUR Costa Rica (720p) [Not 24/7]|https://s1.tvdatta.com:3582/live/telesurlive.m3u8
+TV Quellón (1080p) [Not 24/7]|https://pantera1-100gb-cl-movistar.dps.live/tvquellon/tvquellon.smil/playlist.m3u8
+Retro Plus TV Señal 3 ✪ | CL|https://tls-cl.cdnz.cl/retroplustvtres/live/playlist.m3u8?PlaylistM3UCL
+Central TV ✪ | CL|https://freya.mivideo.pro/centraltv/video.m3u8?PlaylistM3UCL
+Chilevisual Classic ✪ | CL|https://paneltv.stream:19360/chilevisual/chilevisual.m3u8?PlaylistM3UCL
+RLOTV | CL|https://stmv7.voxtvhd.com.br/catto5860/catto5860/playlist.m3u8?PlaylistM3UCL
+Huasco TV | CL|https://paneltv.stream:19360/huasco/huasco.m3u8?PlaylistM3UCL
+Enfoque Digital TV | CL|https://5eaccbab48461.streamlock.net:1936/8074/8074/playlist.m3u8?PlaylistM3UCL
+TV Lascabras.net | CL|https://vivo.solumedia.com:19360/lascabrastv/lascabrastv.m3u8?PlaylistM3UCL
+Región Televisión Ñuble | CL|https://tv.arkeo.cl:1936/canalrtv/canalrtv/playlist.m3u8?PlaylistM3UCL
+Canal 2 Quellon | CL|https://unlimited1-cl-isp.dps.live/tvquellon/tvquellon.smil/playlist.m3u8?PlaylistM3UCL
+La Melinkana TV | CL|https://v1.tustreaming.cl/melinkana/index.m3u8?PlaylistM3UCL
+#Animados | Variado
+Apanines TV (LATAM)|https://live20.bozztv.com/akamaissh101/ssh101/apaninestv2025/playlist.m3u8
+#Otros
+Emocion TV | CL|https://v1.tustreaming.cl/emociontv/index.m3u8?PlaylistM3UCL
+Vevo '70s & '80s (1080p)|https://d38e11bvtr8xdq.cloudfront.net/Vevo70sand80s_GB.m3u8
+Vevo '90s & '00s (1080p)|https://d1cj21il6keqa2.cloudfront.net/playlist.m3u8
+VClassicTV ✪ | CL|https://5eaccbab48461.streamlock.net:1936/8112/8112/playlist.m3u8?PlaylistM3UCL
+Retromusica Television ✪ | CL|https://vdochile.com:3864/hybrid/play.m3u8?PlaylistM3UCL
+ShowtimeTV ✪ | CL|https://stmv7.voxtvhd.com.br/showtimetv/showtimetv/playlist.m3u8?PlaylistM3UCL
+</script>
+
+<script>
+window.onerror=function(m,s,l){var e=document.getElementById('err');if(e){e.style.display='block';e.textContent='Error: '+m+' (línea '+l+')'}};
+var $=function(i){return document.getElementById(i)};
+var LS={g:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},s:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},r:function(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+var MAXL=5;
+var GH_REJECT_MSG='Error: Esta plataforma solo admite repositorios GitHub, Gist o enlaces RAW';
+var GH_LIMIT_MSG='Límite máximo de 5 listas alcanzado. Elimina una para agregar otra';
+
+var PAIS=[['Chile','cl'],['Perú','pe'],['Costa Rica','cr']];
+var WEST=[
+['Grjngo Plex(es)','https://amogonetworx-grjngo-2-eu.plex.wurl.tv/2000.m3u8'],
+['Grjngo HD spain','https://86ebcafef90e449fbb9439c196e7d149.mediatailor.us-east-1.amazonaws.com/v1/master/0fb304b2320b25f067414d481a779b77db81760d/RakutenTV-es_GrjngoPeliculasDelOeste-1/playlist.m3u8'],
+['Grjngo','https://amogonetworx-grjngo-2-eu.plex.wurl.tv/2000.m3u8'],
+['Grjngo spain','https://amogo-networx-grjngopelculasdeloeste-1-es.rakuten.wurl.tv/playlist.m3u8'],
+['Zylo cine Western','https://d2nq34q0i1r3la.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-awohw8g217ho8/CineWestern_ES.m3u8'],
+['West','https://cablered.iptvperu.tv:1936/cablered/west/playlist.m3u8']];
+var TABS=[
+{id:'fav',t:'★ FAVORITOS'},
+{id:'sup',t:'SUPER TV',emb:'superdata',flat:1},
+{id:'smart',t:'SMART IPTV',emb:'smartdata'},
+{id:'west',t:'WESTERN'},
+{id:'pais',t:'TV PAÍSES'},
+{id:'auto',t:'AUTOBOOT'},
+{id:'mine',t:'MI LISTA'}];
+
+(function(){try{['hz_o_mix','hz_o_cl','hz_c_mix','hz_c_cl','hz_cc'].forEach(function(k){localStorage.removeItem(k)});for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf('hz_c_pais_')===0)localStorage.removeItem(k)}}catch(e){}})();
+
+var AUTO=LS.g('hz_auto',true);
+var favs=LS.g('hz_favs',[]),cur=LS.g('hz_tab','sup'),cache={},EM={},data=[],view=[],pl=[],ix=-1,pix=-1,now=null,menu=false,dbg=false;
+var tt=0,tok=0,rtok=0,zt=0,qt=0,sht=0,boot=true,rec=0,ga=false,silTry=0,sil=0,caps=false;
+
+function formatFecha(){
+  var d=new Date(),dd=d.getDate(),mm=d.getMonth()+1;
+  return (dd<10?'0':'')+dd+'/'+(mm<10?'0':'')+mm+'/'+d.getFullYear();
+}
+
+var delCh=LS.g('hz_del_ch',{}),delTabs=LS.g('hz_del_tabs',{});
+var mineSlots=(function(){
+  var s=LS.g('hz_mine_5',null),changed=false;
+  if(!Array.isArray(s)||s.length!==MAXL){
+    s=[null,null,null,null,null];
+    var old=LS.g('hz_o_mine',[]);
+    if(Array.isArray(old)){for(var i=0;i<Math.min(MAXL,old.length);i++)if(old[i]&&old[i].ch){s[i]=old[i];changed=true}}
+  }
+  for(var j=0;j<MAXL;j++){
+    if(s[j]){
+      if(!s[j].fecha){s[j].fecha=formatFecha();changed=true}
+      if(!s[j].nombre_lista||!String(s[j].nombre_lista).trim()){
+        s[j].nombre_lista='Lista sin nombre - '+s[j].fecha;
+        changed=true;
+      }
+    }
+  }
+  if(changed)LS.s('hz_mine_5',s);
+  return s;
+})();
+var activeMine=-1;
+
+function tabOf(id){return TABS.filter(function(x){return x.id===id})[0]}
+if(!tabOf(cur))cur='sup';
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function key(c){return c.n+'|'+c.u}
+function isF(c){return favs.some(function(f){return key(f)===key(c)})}
+
+/* Filtro estricto de canales excluidos */
+var RE_START_EXCL=/^(radio|fm\s*radio|fm)\b/i;
+var RE_EXCL=/(f[uú]tbol|futbol|soccer|religi[oó]n|religios[oa]s?|cristian[oa]|evang[eé]lic[oa]|cat[oó]lic[oa]|gospel|iglesia|realitys?|realities|dramas?|telenovelas?|novelas?|deportiv[oa]s?|deportes?|sports?|disney|cocina|gastronom[ií]a|culinari[oa]|el\s*gourmet|elgourmet|shows?|noticias?|noticiero|news|reggaet[oó]n|reguet[oó]n|reget[oó]n|cumbias?|tropical|rom[aá]ntic[oa]s?|romance|agro|agricultura|agr[ií]cola|ganader[ií]a|viajes?|travel|turismo|moda|fashion)/i;
+function isBanned(c){
+  if(!c||!c.n)return true;
+  if(delCh[key(c)])return true;
+  var n=String(c.n).trim(),g=String(c.g||'').trim();
+  if(RE_START_EXCL.test(n))return true;
+  if(RE_EXCL.test(n)||RE_EXCL.test(g))return true;
+  return false;
+}
+function filterCh(arr){return(arr||[]).filter(function(c){return!isBanned(c)})}
+
+/* Estrellita amarilla: guarda/mantiene en FAVORITOS · Estrellita roja: elimina de lista y favoritos */
+function keepFav(c){
+  if(!c)return;
+  if(!isF(c)){favs.push({n:c.n,u:c.u,g:c.g,l:c.l});LS.s('hz_favs',favs);toast('★ Guardado en favoritos')}
+  else toast('★ Mantenido en favoritos');
+}
+function delChannel(c,rowEl){
+  if(!c)return;
+  var k=key(c);
+  delCh[k]=1;
+  LS.s('hz_del_ch',delCh);
+  favs=favs.filter(function(f){return key(f)!==k});
+  LS.s('hz_favs',favs);
+  data=data.filter(function(x){return key(x)!==k});
+  view=view.filter(function(x){return key(x)!==k});
+  pl=pl.filter(function(x){return key(x)!==k});
+  if(cur==='mine'&&activeMine>=0&&mineSlots[activeMine]){
+    mineSlots[activeMine].ch=mineSlots[activeMine].ch.filter(function(x){return key(x)!==k});
+    LS.s('hz_mine_5',mineSlots);
+    renderMineCards();
+  }
+  if(now&&key(now)===k){kill(true);now=null;ix=-1;splash(true)}
+  if(rowEl&&rowEl.parentNode)rowEl.parentNode.removeChild(rowEl);
+  else render(false);
+  stat(view.length?view.length+' canales':'Sin canales en esta lista.');
+  toast('Canal eliminado de la lista y favoritos');
+}
+
+function stat(m){$('stat').textContent=m}
+function toast(m){var t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(function(){t.style.opacity=0},2500)}
+function splash(on){
+  var s=$('splash');clearTimeout(sht);
+  if(on){s.style.display='flex';s.style.pointerEvents='auto';setTimeout(function(){s.style.opacity=1},20)}
+  else{s.style.opacity=0;s.style.pointerEvents='none';sht=setTimeout(function(){s.style.display='none'},400)}
+}
+
+/* ---------- Listas incluidas en el código ---------- */
+function embList(id){
+  if(delTabs[id])return[];
+  if(EM[id])return EM[id];
+  var T=tabOf(id),g=T.flat?'Super TV':'Otros',out=[];
+  ($(T.emb).textContent||'').split(/\r?\n/).forEach(function(l){
+    l=l.trim();if(!l)return;
+    if(l.charAt(0)==='#'){g=l.slice(1).trim();return}
+    var i=l.lastIndexOf('|');if(i<1)return;
+    var item={n:l.slice(0,i).trim(),u:l.slice(i+1).trim(),g:g,l:''};
+    if(!isBanned(item))out.push(item);
+  });
+  return(EM[id]=out);
+}
+
+/* ---------- Filtro Estricto y Normalización Automática (SOLO GITHUB / GIST / RAW) ---------- */
+function normalizeGitHubUrl(raw){
+  var u=String(raw||'').trim();
+  if(!u)return{ok:false,err:GH_REJECT_MSG};
+  if(/^(github\.com|www\.github\.com|raw\.githubusercontent\.com|gist\.github\.com|gist\.githubusercontent\.com)\//i.test(u))u='https://'+u;
+  var p;
+  try{p=new URL(u)}catch(e){return{ok:false,err:GH_REJECT_MSG}}
+  if(!/^https?:$/i.test(p.protocol))return{ok:false,err:GH_REJECT_MSG};
+  var h=p.hostname.toLowerCase();
+  var okHost=(h==='github.com'||h==='www.github.com'||h==='raw.githubusercontent.com'||h==='gist.github.com'||h==='gist.githubusercontent.com');
+  if(!okHost)return{ok:false,err:GH_REJECT_MSG};
+
+  p.protocol='https:';
+  var hash=p.hash||'';
+  p.hash='';
+  var norm=p.toString();
+
+  if(h==='github.com'||h==='www.github.com'){
+    var seg=p.pathname.split('/').filter(Boolean);
+    if(seg.length>=4&&(seg[2]==='blob'||seg[2]==='raw')){
+      norm='https://raw.githubusercontent.com/'+seg[0]+'/'+seg[1]+'/'+seg.slice(3).join('/')+p.search;
+    }else if(seg.length>=3&&seg[2]!=='tree'){
+      norm='https://raw.githubusercontent.com/'+seg.join('/')+p.search;
+    }else{
+      return{ok:false,err:GH_REJECT_MSG};
+    }
+  }else if(h==='gist.github.com'){
+    var g=p.pathname.split('/').filter(Boolean);
+    if(g.length===1){
+      norm='https://gist.githubusercontent.com/raw/'+g[0];
+    }else if(g.length>=2){
+      norm=(g[2]==='raw')
+        ?'https://gist.githubusercontent.com/'+g.join('/')
+        :'https://gist.githubusercontent.com/'+g[0]+'/'+g[1]+'/raw';
+    }else{
+      return{ok:false,err:GH_REJECT_MSG};
+    }
+  }
+
+  return{ok:true,url:norm,hash:hash};
+}
+
+function gistIdFromUrl(u){
+  try{
+    var p=new URL(u),h=p.hostname.toLowerCase();
+    if(h!=='gist.github.com'&&h!=='gist.githubusercontent.com')return'';
+    var seg=p.pathname.split('/').filter(Boolean);
+    for(var i=0;i<seg.length;i++){if(/^[a-f0-9]{16,40}$/i.test(seg[i]))return seg[i]}
+    return seg.length>=2&&seg[0]!=='raw'?seg[1]:(seg[1]||seg[0]||'');
+  }catch(e){return''}
+}
+
+/* ---------- Lector (Parser) desde texto plano GitHub / Gist / RAW ---------- */
+function parse(t,g){
+  t=String(t||'').replace(/^\uFEFF/,'');
+  var out=[],L=t.split(/\r?\n/),m=null,tg='',i,l,x;
+  function cleanStream(u){
+    u=String(u||'').trim();
+    var pi=u.indexOf('|');
+    if(pi>0)u=u.slice(0,pi).trim();
+    return u.replace(/[.,;]+$/,'');
+  }
+  function add(n,u,gr,lg){
+    var cu=cleanStream(u);
+    if(!cu)return;
+    var G=g||gr||tg||'Sin categoría';
+    if(/^undefined$/i.test(G))G='Otros';
+    var item={n:n||'Canal '+(out.length+1),u:cu,g:G,l:lg||''};
+    if(!isBanned(item))out.push(item);
+  }
+  for(i=0;i<L.length;i++){
+    l=L[i].trim();if(!l)continue;
+    if(l.indexOf('#EXTINF')===0){
+      var q=l.lastIndexOf('"'),c=l.indexOf(',',q>-1?q:0);
+      m={n:(c>-1?l.slice(c+1).trim():'')||(/tvg-name="([^"]*)"/.exec(l)||[])[1]||'',g:(/group-title="([^"]*)"/.exec(l)||[])[1]||'',l:(/tvg-logo="([^"]*)"/.exec(l)||[])[1]||''};
+    }else if(l.indexOf('#EXTGRP:')===0){if(m&&!m.g)m.g=l.slice(8).trim()}
+    else if(l.charAt(0)==='#'){tg=l.slice(1).trim()||tg}
+    else if((x=/^([a-z][a-z0-9+.\-]*:\/\/\S+)/i.exec(l))){add(m&&m.n,x[1],m&&m.g,m&&m.l);m=null}
+    else if((x=/^(.+?)\|(https?:\/\/\S+)$/i.exec(l))){add(x[1].trim(),x[2])}
+    else if((x=/^(.+?),\s*#genre#/i.exec(l))){tg=x[1].trim()}
+    else if((x=/^(.+?)[,\s]+(https?:\/\/\S+)\s*$/i.exec(l))){add(x[1].trim(),x[2])}
+  }
+  return out;
+}
+
+function fetchText(u,bust){
+  var target=bust?(u+(u.indexOf('?')===-1?'?':'&')+'t='+Date.now()):u;
+  var c=window.AbortController?new AbortController():null,to=c?setTimeout(function(){c.abort()},14000):0;
+  return fetch(target,c?{signal:c.signal}:{}).then(function(r){
+    clearTimeout(to);
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.text();
+  },function(err){
+    clearTimeout(to);
+    throw err;
+  });
+}
+
+function resolveGistRaw(gid,hashHint,bust){
+  var api='https://api.github.com/gists/'+encodeURIComponent(gid);
+  return fetchText(api,bust).then(function(txt){
+    var d=JSON.parse(txt);
+    if(!d||!d.files)return[];
+    var keys=Object.keys(d.files);
+    if(!keys.length)return[];
+    var chosen='';
+    if(hashHint){
+      var hh=hashHint.replace(/^#file-/,'').toLowerCase();
+      chosen=keys.filter(function(k){return k.toLowerCase().replace(/[^a-z0-9]/g,'-')===hh})[0]||'';
+    }
+    if(!chosen)chosen=keys.filter(function(k){return/\.(m3u8?|txt)$/i.test(k)})[0]||keys[0];
+    var f=d.files[chosen];
+    if(!f)return[];
+    if(f.content&&!f.truncated)return{url:f.raw_url,text:f.content};
+    if(f.raw_url)return fetchText(f.raw_url,bust).then(function(rt){return{url:f.raw_url,text:rt}});
+    return[];
+  });
+}
+
+function getList(u,g,bust,hashHint){
+  var check=normalizeGitHubUrl(u);
+  if(!check.ok)return Promise.reject(new Error(check.err));
+  var norm=check.url,gid=gistIdFromUrl(norm),hh=hashHint||check.hash||'';
+  return fetchText(norm,bust).then(function(txt){
+    var ch=parse(txt,g);
+    if(!ch.length&&gid){
+      return resolveGistRaw(gid,hh,bust).then(function(res){
+        return res&&res.text?parse(res.text,g):[];
+      });
+    }
+    return ch;
+  }).catch(function(){
+    if(gid){
+      return resolveGistRaw(gid,hh,bust).then(function(res){
+        return res&&res.text?parse(res.text,g):[];
+      }).catch(function(){return[]});
+    }
+    return[];
+  });
+}
+
+function westList(){
+  if(delTabs.west)return[];
+  return WEST.map(function(w){return{n:w[0],u:w[1],g:'Western',l:''}}).filter(function(c){return!isBanned(c)});
+}
+function remote(id){
+  if(delTabs[id])return Promise.resolve([]);
+  var T=tabOf(id);
+  if(T.emb)return Promise.resolve(embList(id));
+  if(cache[id])return Promise.resolve(cache[id]);
+  var p=id==='pais'
+    ?Promise.all(PAIS.map(function(c){return fetchText('https://iptv-org.github.io/iptv/countries/'+c[1]+'.m3u',false).then(function(t){return parse(t,c[0])}).catch(function(){return[]})})).then(function(a){return[].concat.apply([],a)})
+    :Promise.resolve([]);
+  return p.then(function(r){r=filterCh(r);if(r.length){LS.s('hz_c_'+id,r);cache[id]=r}else r=filterCh(LS.g('hz_c_'+id,[]));return r});
+}
+function load(id){
+  if(id==='fav')return Promise.resolve(filterCh(favs));
+  if(id==='west')return Promise.resolve(westList());
+  return remote(id);
+}
+function quick(id){
+  if(id==='fav')return filterCh(favs);
+  if(id==='west')return westList();
+  if(delTabs[id])return[];
+  var T=tabOf(id);
+  if(T.emb)return embList(id);
+  return filterCh(cache[id]||LS.g('hz_c_'+id,[]));
+}
+
+/* ---------- Submenú 5 Pestañas de "MI LISTA" + Tarjetas con Nombre ---------- */
+function mineCount(){
+  var n=0;for(var i=0;i<MAXL;i++)if(mineSlots[i])n++;
+  return n;
+}
+function hasDuplicateListName(name,skipIdx){
+  var target=String(name||'').trim().toLowerCase();
+  for(var i=0;i<MAXL;i++){
+    if(i===skipIdx||!mineSlots[i])continue;
+    if(String(mineSlots[i].nombre_lista||'').trim().toLowerCase()===target)return true;
+  }
+  return false;
+}
+function renderMineCards(){
+  var box=$('mine-cards');
+  if(!box)return;
+  var html=[];
+  for(var i=0;i<MAXL;i++){
+    var s=mineSlots[i];
+    if(!s)continue;
+    var titulo=s.nombre_lista||('Lista sin nombre - '+(s.fecha||formatFecha()));
+    var cant=(s.ch&&s.ch.length)?s.ch.length:0;
+    html.push(
+      '<div class="mcard">'+
+        '<button class="mcard-main" type="button" data-open="'+i+'">'+
+          '<span class="mcard-title">'+esc(titulo)+'</span>'+
+          '<span class="mcard-meta">'+(i+1)+'. '+esc(s.fecha||'—')+' · '+cant+' canales · '+esc(s.name||s.url)+'</span>'+
+        '</button>'+
+        '<button class="btn b2" type="button" data-edit="'+i+'" title="Editar nombre">✎</button>'+
+      '</div>'
+    );
+  }
+  box.innerHTML=html.length?html.join(''):'<div class="sm">No hay listas guardadas aún.</div>';
+}
+function updateMineTabsUI(){
+  var btns=document.querySelectorAll('#mine-tabs .mtab');
+  for(var i=0;i<btns.length;i++){
+    var b=btns[i],idx=+b.dataset.m;
+    b.classList.toggle('has',Boolean(mineSlots[idx]));
+    b.classList.toggle('on',cur==='mine'&&activeMine===idx);
+  }
+  var activeTitle=(activeMine>=0&&mineSlots[activeMine])?(' · '+mineSlots[activeMine].nombre_lista):'';
+  $('cnt').textContent='Listas en Mi Lista: '+mineCount()+' / '+MAXL+activeTitle;
+  var hideOverview=cur==='mine'&&activeMine>=0&&Boolean(mineSlots[activeMine]);
+  if($('mine-overview'))$('mine-overview').classList.toggle('hide',hideOverview);
+  renderMineCards();
+}
+function updateDelBar(){
+  var showBack=cur==='mine'&&activeMine>=0;
+  var showDel=false,label='🗑 Eliminar esta lista';
+  if(cur==='mine'){
+    if(activeMine>=0&&mineSlots[activeMine]){
+      showDel=true;
+      label='🗑 Eliminar "'+(mineSlots[activeMine].nombre_lista||('Lista '+(activeMine+1)))+'"';
+    }
+  }else if((cur==='sup'||cur==='smart'||cur==='west'||cur==='pais')&&!delTabs[cur]&&data.length){
+    showDel=true;
+    label='🗑 Eliminar lista '+(tabOf(cur)?tabOf(cur).t:'');
+  }
+  if($('back-mine'))$('back-mine').classList.toggle('hide',!showBack);
+  $('del-list').classList.toggle('hide',!showDel);
+  $('del-bar').classList.toggle('hide',!(showBack||showDel));
+  $('del-list').textContent=label;
+}
+function purgeMemory(){
+  data=[];view=[];pl=[];ix=-1;
+  $('list').innerHTML='';
+  kill(true);
+  now=null;
+  spin(0);
+}
+function openMineSlot(idx,forceOpen){
+  if(!forceOpen&&activeMine===idx){
+    activeMine=-1;
+    purgeMemory();
+    updateMineTabsUI();
+    updateDelBar();
+    stat('Pestaña '+(idx+1)+' cerrada (memoria liberada).');
+    return;
+  }
+  if(activeMine>=0&&activeMine!==idx){
+    purgeMemory();
+  }
+  activeMine=idx;
+  var slot=mineSlots[idx];
+  updateMineTabsUI();
+  updateDelBar();
+  if(!slot){
+    data=[];view=[];$('list').innerHTML='';
+    stat('Lista '+(idx+1)+' vacía. Ingresa un nombre y enlace GitHub/Gist/RAW.');
+    return;
+  }
+  var ch=filterCh(slot.ch||[]);
+  if(ch.length){
+    data=ch;
+    render(true);
+    return;
+  }
+  if(slot.url){
+    stat('Cargando contenido de "'+slot.nombre_lista+'"…');
+    getList(slot.url,'',true,'').then(function(r){
+      if(activeMine!==idx)return;
+      if(!r||!r.length){
+        data=[];view=[];$('list').innerHTML='';
+        stat('No se pudo cargar el contenido de esta lista');
+        toast('No se pudo cargar el contenido de esta lista');
+        return;
+      }
+      slot.ch=r;
+      saveMineSlots();
+      data=filterCh(r);
+      render(true);
+    }).catch(function(){
+      if(activeMine!==idx)return;
+      data=[];view=[];$('list').innerHTML='';
+      stat('No se pudo cargar el contenido de esta lista');
+      toast('No se pudo cargar el contenido de esta lista');
+    });
+    return;
+  }
+  data=[];view=[];$('list').innerHTML='';
+  stat('No se pudo cargar el contenido de esta lista');
+  toast('No se pudo cargar el contenido de esta lista');
+}
+
+/* ---------- Interfaz ---------- */
+function afterFirst(){
+  if(!boot)return;boot=false;
+  var L=LS.g('hz_last',null);
+  if(AUTO&&L&&L.u&&!isBanned(L)){
+    var i=-1;view.forEach(function(c,j){if(i<0&&key(c)===key(L))i=j});
+    if(i>-1){pl=view;ix=i;mark()}
+  }else setTimeout(function(){if(!now)openM(true)},1200);
+}
+function show(id){
+  var prev=cur;
+  cur=id;if(id!=='auto')LS.s('hz_tab',id);
+  if(prev==='mine'&&id!=='mine'&&activeMine>=0){
+    activeMine=-1;
+    purgeMemory();
+  }
+  var my=++tok,T=tabOf(id);
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs .tab'),function(b){b.classList.toggle('on',b.dataset.t===id)});
+  var ab=document.querySelector('#tabs .tab.on');if(ab&&ab.scrollIntoView)ab.scrollIntoView({inline:'center',block:'nearest'});
+  $('p-auto').classList.toggle('hide',id!=='auto');
+  $('p-add').classList.toggle('hide',id!=='mine');
+  $('list').classList.toggle('hide',id==='auto');
+
+  if(id==='mine'){
+    updateMineTabsUI();
+    if(activeMine>=0&&mineSlots[activeMine]){
+      data=filterCh(mineSlots[activeMine].ch);
+      render(true);
+    }else{
+      data=[];view=[];$('list').innerHTML='';
+      stat('Pincha una lista para ver su contenido o ingresa una nueva.');
+    }
+    updateDelBar();
+    afterFirst();
+    return;
+  }
+  if(id==='auto'){data=[];view=[];stat('');updateDelBar();afterFirst();return}
+  if(id==='fav'||id==='west'||T.emb){
+    data=quick(id);render(true);updateDelBar();afterFirst();return;
+  }
+  var q0=quick(id);
+  if(q0.length){data=q0;render(true);stat(q0.length+' canales · actualizando…');updateDelBar();afterFirst()}
+  else{stat(delTabs[id]?'Lista eliminada.':'Cargando…');$('list').innerHTML='';updateDelBar()}
+  load(id).then(function(r){
+    if(my!==tok)return;
+    if(!q0.length||r.length!==q0.length){data=r;render(!q0.length);updateDelBar()}else stat(r.length+' canales');
+    afterFirst();
+  });
+}
+
+function row(c,i){
+  var on=now&&key(now)===key(c);
+  return'<div class="rw"><button class="ch'+(on?' on':'')+'" data-i="'+i+'">'+
+    (c.l?'<img src="'+esc(c.l)+'" loading="lazy" onerror="this.style.visibility=\'hidden\'">':'<div class="ph"></div>')+
+    '<span>'+esc(c.n)+'</span></button>'+
+    '<button class="st" tabindex="-1" data-s="'+i+'" title="Mantener en favoritos" aria-label="Favorito">'+(isF(c)?'★':'☆')+'</button>'+
+    '<button class="st sr" tabindex="-1" data-x="'+i+'" title="Eliminar canal" aria-label="Eliminar canal">★</button></div>';
+}
+
+function render(focus){
+  var q=$('q').value.toLowerCase(),base=cur==='fav'?filterCh(favs):filterCh(data),parts=[],my=++rtok,T=tabOf(cur);
+  var f=base.filter(function(c){return!q||c.n.toLowerCase().indexOf(q)>-1});
+  var flat=cur==='fav'||cur==='mine'||(T&&T.flat);
+  view=[];
+  if(flat){f.forEach(function(c){parts.push(row(c,view.length));view.push(c)})}
+  else{
+    var order=[],map={};f.forEach(function(c){if(!map[c.g]){map[c.g]=[];order.push(c.g)}map[c.g].push(c)});
+    order.forEach(function(g){parts.push('<div class="gh">'+esc(g)+' ('+map[g].length+')</div>');map[g].forEach(function(c){parts.push(row(c,view.length));view.push(c)})});
+  }
+  var L=$('list'),i=0;L.innerHTML='';
+  function chunk(){
+    if(my!==rtok)return;
+    L.insertAdjacentHTML('beforeend',parts.slice(i,i+50).join(''));i+=50;
+    if(i<parts.length)requestAnimationFrame(chunk);
+  }
+  chunk();
+  if(focus&&menu&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){var e=L.querySelector('.ch');if(e)e.focus({preventScroll:true})}
+  stat(view.length?view.length+' canales':
+    cur==='fav'?'Aún no tienes favoritos. Toca ★ amarilla en cualquier canal.':
+    cur==='mine'?(activeMine>=0?'Esta pestaña está vacía.':'Selecciona una pestaña del 1 al 5 o pincha una lista.'):
+    (delTabs[cur]?'Lista eliminada para liberar espacio.':'No se pudieron cargar canales. Revisa tu conexión.'));
+}
+function mark(){Array.prototype.forEach.call(document.querySelectorAll('.ch'),function(b){var c=view[b.dataset.i];b.classList.toggle('on',!!(c&&now&&key(c)===key(now)))})}
+
+/* ---------- Reproducción estable: hls.js / mpegts.js / nativo ---------- */
+var hls=null,ts=null,pt=0,att=0,stt=0,vv=$('v'),isP=false,lt=-1,stl=0,okt=0,PC={},curA=null,rt=0,WK=LS.g('hz_wk',{});
+function pre(u){try{var o=new URL(u).origin;if(PC[o])return;PC[o]=1;var l=document.createElement('link');l.rel='preconnect';l.href=o;document.head.appendChild(l)}catch(e){}}
+function spin(on){$('spin').style.display=(on&&$('splash').style.display==='none')?'block':'none'}
+function lib(n,cb){var c=0;(function w(){if(window[n])return cb(true);if(++c>40)return cb(false);setTimeout(w,150)})()}
+vv.addEventListener('waiting',function(){if(now)spin(1)});
+['playing','canplay','timeupdate'].forEach(function(ev){vv.addEventListener(ev,function(){spin(0);if(ev!=='timeupdate')clearTimeout(stt)})});
+vv.addEventListener('playing',function(){isP=true;splash(false);remember()});
+function remember(){
+  if(!curA||!now)return;
+  WK[now.u]=curA.u+'|'+curA.e;
+  var k=Object.keys(WK);if(k.length>300)delete WK[k[0]];
+  LS.s('hz_wk',WK);
+}
+
+function unmute(){ga=true;if(vv.muted)vv.muted=false;if(vv.volume<1)vv.volume=1}
+['keydown','click','touchstart','pointerdown'].forEach(function(ev){document.addEventListener(ev,unmute,true)});
+setInterval(function(){if(ga&&!vv.paused&&(vv.muted||vv.volume===0)){vv.muted=false;vv.volume=1}},3000);
+vv.addEventListener('playing',function(){
+  if(ga)unmute();
+  clearTimeout(sil);
+  sil=setTimeout(function(){
+    if(!vv.paused&&silTry<1&&now&&!vv.muted&&typeof vv.webkitAudioDecodedByteCount==='number'&&vv.webkitAudioDecodedByteCount===0){silTry++;play(pl,ix,true)}
+  },6000);
+});
+setInterval(function(){
+  if(!isP||vv.paused){stl=0;return}
+  var t=vv.currentTime;
+  if(t===lt){
+    stl++;
+    if(stl===3&&hls){try{hls.startLoad(-1)}catch(e){}}
+    else if(stl>=5){stl=0;reconnect()}
+  }else{stl=0;lt=t;if(++okt>=30){okt=0;rec=0}}
+},2000);
+function sp(){var p=vv.play();if(p&&p.catch)p.catch(function(){vv.muted=true;var q=vv.play();if(q&&q.catch)q.catch(function(){})})}
+function kill(full){
+  clearTimeout(stt);vv.onerror=null;isP=false;stl=0;
+  if(hls){try{hls.destroy()}catch(e){}hls=null}
+  if(ts){try{ts.pause();ts.unload();ts.detachMediaElement();ts.destroy()}catch(e){}ts=null}
+  if(full){vv.removeAttribute('src');try{vv.load()}catch(e){}}
+}
+function engines(u){
+  if(/^(udp|rtp|rtmp|rtsp|srt):/i.test(u))return null;
+  if(/\.(mp4|webm|mkv|mov|mp3|aac|ogg)(\?|#|$)/i.test(u))return['nat'];
+  if(/m3u8|\/hls\/|\.isml?\//i.test(u))return['hls','nat'];
+  return['ts','hls','nat'];
+}
+function run(a,i,my){
+  if(my!==pt)return;
+  if(i>=a.length){kill(true);spin(0);splash(true);toast('No se pudo reproducir este canal. Elige otro.');return}
+  var x=a[i],ne=0,me=0,at=++att;
+  kill();spin(1);curA=x;
+  var ok=function(){return my===pt&&at===att};
+  var fail=function(){if(ok())run(a,i+1,my)};
+  var bail=function(){if(!ok())return;if(isP)reconnect();else fail()};
+  stt=setTimeout(fail,x.e==='ts'?7000:10000);
+  if(x.e==='hls'){
+    lib('Hls',function(good){
+      if(!ok())return;
+      if(!good||!Hls.isSupported())return fail();
+      hls=new Hls({enableWorker:true,lowLatencyMode:false,startLevel:0,startFragPrefetch:true,capLevelToPlayerSize:true,
+        abrEwmaDefaultEstimate:1500000,abrBandWidthFactor:.8,abrBandWidthUpFactor:.6,
+        maxBufferLength:20,maxMaxBufferLength:40,backBufferLength:20,maxBufferHole:.8,
+        liveSyncDurationCount:4,liveMaxLatencyDurationCount:10,nudgeMaxRetry:10,
+        manifestLoadingTimeOut:7000,manifestLoadingMaxRetry:2,manifestLoadingRetryDelay:500,manifestLoadingMaxRetryTimeout:4000,
+        levelLoadingTimeOut:7000,levelLoadingMaxRetry:3,levelLoadingRetryDelay:500,levelLoadingMaxRetryTimeout:4000,
+        fragLoadingTimeOut:10000,fragLoadingMaxRetry:4,fragLoadingRetryDelay:500,fragLoadingMaxRetryTimeout:4000});
+      hls.loadSource(x.u);hls.attachMedia(vv);
+      hls.on(Hls.Events.MANIFEST_PARSED,function(){if(!ok())return;clearTimeout(stt);stt=setTimeout(fail,10000);sp()});
+      hls.on(Hls.Events.ERROR,function(e,d){
+        if(!ok()||!d.fatal)return;
+        if(d.response&&d.response.code>=400)return bail();
+        if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&ne++<3){setTimeout(function(){if(ok()&&hls)hls.startLoad()},400*ne);return}
+        if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&me++<2){if(me===2)hls.swapAudioCodec();hls.recoverMediaError();return}
+        bail();
+      });
+    });
+  }else if(x.e==='ts'){
+    lib('mpegts',function(good){
+      if(!ok())return;
+      if(!good||!mpegts.isSupported())return fail();
+      ts=mpegts.createPlayer({type:'mpegts',isLive:true,url:x.u},{enableWorker:true,enableStashBuffer:true,stashInitialSize:384,autoCleanupSourceBuffer:true,liveBufferLatencyChasing:true,liveBufferLatencyMaxLatency:5,liveBufferLatencyMinRemain:1.5});
+      ts.attachMediaElement(vv);ts.on(mpegts.Events.ERROR,function(){bail()});ts.load();sp();
+    });
+  }else{
+    vv.onerror=bail;vv.src=x.u;sp();
+  }
+}
+function play(list,i,auto){
+  clearTimeout(zt);clearTimeout(rt);pix=-1;if(!auto){rec=0;silTry=0}
+  pl=list;ix=i;now=list[i];LS.s('hz_last',now);
+  toast((i+1)+'/'+list.length+' · '+now.n);mark();pre(now.u);
+  var u=now.u,e=engines(u),my=++pt;
+  if(!e){kill(true);spin(0);splash(true);toast('Protocolo '+u.split(':')[0]+' no compatible con navegadores.');return}
+  var urls=[u];
+  if(location.protocol==='https:'&&/^http:/i.test(u))urls=[u.replace(/^http:/i,'https:'),u];
+  var a=[];urls.forEach(function(x){e.forEach(function(en){a.push({u:x,e:en})})});
+  var pf=WK[u];
+  if(pf){for(var j=1;j<a.length;j++){if(a[j].u+'|'+a[j].e===pf){a.unshift(a.splice(j,1)[0]);break}}}
+  run(a,0,my);
+}
+function reconnect(){
+  if(!now||!pl.length)return;
+  clearTimeout(rt);
+  if(rec>=6){spin(0);toast('Señal inestable. Reintentando en unos segundos…');rt=setTimeout(function(){rec=3;reconnect()},15000);return}
+  rec++;play(pl,ix,true);
+}
+window.addEventListener('online',function(){if(now){rec=0;reconnect()}});
+function step(d){
+  if(!pl.length){if(!view.length)return;pl=view;ix=-1}
+  if(pix<0)pix=ix<0?(d>0?-1:0):ix;
+  pix=(pix+d+pl.length)%pl.length;
+  toast((pix+1)+'/'+pl.length+' · '+pl[pix].n);pre(pl[pix].u);
+  clearTimeout(zt);zt=setTimeout(function(){var i=pix;pix=-1;play(pl,i)},180);
+}
+function tabStep(d){
+  var ids=TABS.map(function(x){return x.id}),n=(ids.indexOf(cur)+d+ids.length)%ids.length;
+  $('q').value='';show(ids[n]);
+}
+var nb='',nt=0;
+function digit(d){
+  nb+=d;if(nb.length>4)nb=String(d);toast('Canal '+nb);
+  clearTimeout(nt);nt=setTimeout(function(){var n=+nb;nb='';if(pl.length&&n>=1&&n<=pl.length)play(pl,n-1);else toast('Canal inexistente')},1500);
+}
+function openM(b){
+  menu=(b===undefined)?!menu:b;
+  $('drawer').classList.toggle('open',menu);
+  if(menu)setTimeout(function(){var e=document.querySelector('.ch.on')||document.querySelector('.ch')||document.querySelector('#mine-cards .mcard-main')||document.querySelector('#mine-tabs .mtab');if(e){e.focus({preventScroll:true});e.scrollIntoView({block:'center'})}},220);
+  else if(document.activeElement)document.activeElement.blur();
+}
+
+/* ---------- Gestión exclusiva GitHub / Gist / RAW · Nombre obligatorio y tarjetas ---------- */
+function urlName(u){try{var x=new URL(u);return x.hostname+x.pathname.replace(/\/$/,'')}catch(e){return u.slice(0,30)}}
+function saveMineSlots(){LS.s('hz_mine_5',mineSlots);updateMineTabsUI()}
+
+function loadGitHubIntoMine(rawInput,clearEl){
+  var nombre=$('nombre_lista')?$('nombre_lista').value.trim():'';
+  if(!nombre){
+    toast('Debes ponerle un nombre a la lista');
+    stat('Debes ponerle un nombre a la lista');
+    if($('nombre_lista'))$('nombre_lista').focus();
+    return;
+  }
+  if(hasDuplicateListName(nombre,-1)){
+    alert('Ya existe una lista con ese mismo nombre. Por favor ingresa otro nombre.');
+    toast('Ya existe una lista con ese nombre');
+    if($('nombre_lista'))$('nombre_lista').focus();
+    return;
+  }
+  var check=normalizeGitHubUrl(rawInput);
+  if(!check.ok){toast(check.err);stat(check.err);return}
+  var norm=check.url,name=urlName(norm);
+  var targetSlot=(activeMine>=0&&!mineSlots[activeMine])?activeMine:mineSlots.indexOf(null);
+  if(targetSlot<0){
+    toast(GH_LIMIT_MSG);stat(GH_LIMIT_MSG);return;
+  }
+  stat('Descargando "'+nombre+'" desde GitHub/Gist…');
+  getList(norm,'',true,check.hash).then(function(r){
+    if(!r.length){stat('No se pudo cargar el contenido de esta lista');toast('No se pudo cargar el contenido de esta lista');return}
+    if(clearEl)clearEl.value='';
+    if($('nombre_lista'))$('nombre_lista').value='';
+    mineSlots[targetSlot]={nombre_lista:nombre,fecha:formatFecha(),name:name,url:norm,ch:r};
+    activeMine=-1;
+    saveMineSlots();
+    openMineSlot(targetSlot,true);
+    toast('Lista "'+nombre+'" cargada: '+r.length+' canales');
+  }).catch(function(){
+    toast('No se pudo cargar el contenido de esta lista');
+    stat('No se pudo cargar el contenido de esta lista');
+  });
+}
+
+$('gt').onclick=function(){loadGitHubIntoMine($('txt').value,$('txt'))};
+
+$('mine-tabs').onclick=function(e){
+  var b=e.target.closest('.mtab');
+  if(!b)return;
+  openMineSlot(+b.dataset.m,false);
+};
+
+$('mine-cards').onclick=function(e){
+  var openBtn=e.target.closest('[data-open]');
+  if(openBtn){openMineSlot(+openBtn.dataset.open,true);return}
+  var editBtn=e.target.closest('[data-edit]');
+  if(editBtn){
+    var idx=+editBtn.dataset.edit,slot=mineSlots[idx];
+    if(!slot)return;
+    var nuevo=prompt('Editar nombre de la lista:',slot.nombre_lista||'');
+    if(nuevo===null)return;
+    nuevo=nuevo.trim();
+    if(!nuevo){toast('Debes ponerle un nombre a la lista');return}
+    if(hasDuplicateListName(nuevo,idx)){
+      alert('Ya existe una lista con ese mismo nombre. Por favor ingresa otro nombre.');
+      return;
+    }
+    slot.nombre_lista=nuevo;
+    saveMineSlots();
+    toast('Nombre actualizado');
+  }
+};
+
+$('mine-sort').onclick=function(){
+  var ocupados=mineSlots.filter(Boolean);
+  ocupados.sort(function(a,b){
+    return String(a.nombre_lista||'').localeCompare(String(b.nombre_lista||''),'es',{sensitivity:'base'});
+  });
+  var nuevos=[null,null,null,null,null];
+  for(var i=0;i<ocupados.length&&i<MAXL;i++)nuevos[i]=ocupados[i];
+  mineSlots=nuevos;
+  activeMine=-1;
+  purgeMemory();
+  saveMineSlots();
+  updateDelBar();
+  toast('Listas ordenadas por nombre');
+};
+
+$('back-mine').onclick=function(){
+  activeMine=-1;
+  purgeMemory();
+  updateMineTabsUI();
+  updateDelBar();
+  stat('Pincha una lista para ver su contenido o ingresa una nueva.');
+};
+
+$('del-list').onclick=function(){
+  if(cur==='mine'){
+    if(activeMine<0||!mineSlots[activeMine])return;
+    var titulo=mineSlots[activeMine].nombre_lista||('Lista '+(activeMine+1));
+    mineSlots[activeMine]=null;
+    activeMine=-1;
+    purgeMemory();
+    saveMineSlots();
+    updateDelBar();
+    stat('Lista "'+titulo+'" eliminada y espacio liberado.');
+    toast('Lista eliminada');
+    return;
+  }
+  if(cur==='sup'||cur==='smart'||cur==='west'||cur==='pais'){
+    delTabs[cur]=1;
+    LS.s('hz_del_tabs',delTabs);
+    delete cache[cur];delete EM[cur];
+    LS.r('hz_c_'+cur);LS.r('hz_o_'+cur);
+    purgeMemory();
+    updateDelBar();
+    stat('Lista eliminada y memoria liberada.');
+    toast('Lista eliminada');
+  }
+};
+
+$('rl').onclick=function(){
+  var occupied=[];
+  for(var i=0;i<MAXL;i++)if(mineSlots[i]&&mineSlots[i].url)occupied.push(i);
+  if(!occupied.length){toast('No hay listas en los espacios 1–5');return}
+  stat('Actualizando '+occupied.length+' lista(s) desde GitHub…');
+  Promise.all(occupied.map(function(idx){
+    var s=mineSlots[idx];
+    return getList(s.url,'',true,'').then(function(r){if(r&&r.length)s.ch=r}).catch(function(){});
+  })).then(function(){
+    saveMineSlots();
+    if(cur==='mine'&&activeMine>=0&&mineSlots[activeMine]){
+      data=filterCh(mineSlots[activeMine].ch);
+      render(false);
+      updateDelBar();
+    }
+    toast('Listas actualizadas');
+  });
+};
+
+/* ---------- Teclado en pantalla (escribe directamente en #txt y ejecuta #gt) ---------- */
+var KR=['1234567890'.split(''),'qwertyuiop'.split(''),'asdfghjkl.'.split(''),'zxcvbnm-_/'.split(''),':?=&%@+#~,'.split('')];
+var KS=['https://','http://','.m3u8','.m3u','.com'];
+var KA=[['⌫','bs'],['Limpiar','clr'],['Aa','up'],['CARGAR ✔','go']];
+function buildKb(){
+  var h='';
+  KR.forEach(function(r){h+='<div class="kr">'+r.map(function(c){return'<button class="kk" data-k="'+esc(c)+'">'+esc(caps?c.toUpperCase():c)+'</button>'}).join('')+'</div>'});
+  h+='<div class="kr">'+KS.map(function(s){return'<button class="kk sp" data-k="'+s+'">'+s+'</button>'}).join('')+'</div>';
+  h+='<div class="kr">'+KA.map(function(s){return'<button class="kk sp'+(s[1]==='go'?' go2':'')+'" data-a="'+s[1]+'">'+s[0]+'</button>'}).join('')+'</div>';
+  $('kb').innerHTML=h;
+}
+$('kt').onclick=function(){
+  var k=$('kb');
+  if(k.classList.contains('hide')){buildKb();k.classList.remove('hide');$('p-add').classList.add('kbo');var f=k.querySelector('.kk');if(f)f.focus({preventScroll:true})}
+  else{k.classList.add('hide');$('p-add').classList.remove('kbo')}
+};
+$('kb').onclick=function(e){
+  var b=e.target.closest('.kk');if(!b)return;
+  var u=$('txt'),a=b.dataset.a;
+  if(a==='bs')u.value=u.value.slice(0,-1);
+  else if(a==='clr')u.value='';
+  else if(a==='up'){caps=!caps;buildKb();var n=$('kb').querySelector('[data-a="up"]');if(n)n.focus({preventScroll:true})}
+  else if(a==='go')$('gt').click();
+  else{var c=b.dataset.k;u.value+=(caps&&c.length===1?c.toUpperCase():c)}
+};
+function kbMove(k,a){
+  var row=a.parentNode,t=null;
+  if(k===37)t=a.previousElementSibling;
+  else if(k===39)t=a.nextElementSibling;
+  else{
+    var s=k===38?row.previousElementSibling:row.nextElementSibling;
+    if(!s){if(k===38)$('kt').focus();else $('txt').focus();return}
+    var from=Array.prototype.indexOf.call(row.children,a),n=row.children.length,m=s.children.length;
+    t=s.children[Math.min(m-1,Math.round(from*(m-1)/Math.max(1,n-1)))];
+  }
+  if(t){t.focus({preventScroll:true});t.scrollIntoView({block:'nearest'})}
+}
+
+/* ---------- AUTOBOOT ---------- */
+function abUpd(){$('abt').textContent=$('chk').checked?'Ejecutar al inicio: SÍ':'Ejecutar al inicio: NO'}
+$('chk').onchange=function(){AUTO=this.checked;LS.s('hz_auto',AUTO);abUpd();toast(AUTO?'AUTOBOOT activado: abrirá directo en el último canal':'AUTOBOOT desactivado')};
+
+/* ---------- Puntero / táctil ---------- */
+$('v').onclick=$('splash').onclick=function(){openM(true)};
+$('cx').onclick=function(){openM(false)};
+$('pv').onclick=function(){step(-1)};
+$('nx').onclick=function(){step(1)};
+$('bf').onclick=function(e){e.stopPropagation();var d=document,el=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var f=el.requestFullscreen||el.webkitRequestFullscreen;if(f)f.call(el);else if(vv.webkitEnterFullscreen)vv.webkitEnterFullscreen()}};
+var wl=0;
+function wheelZap(e){if(menu)return;var n=Date.now();if(n-wl<350)return;wl=n;step(e.deltaY>0?1:-1)}
+$('v').addEventListener('wheel',wheelZap);$('splash').addEventListener('wheel',wheelZap);
+$('tabs').addEventListener('wheel',function(e){this.scrollLeft+=e.deltaY||e.deltaX;e.preventDefault()},{passive:false});
+$('q').oninput=function(){clearTimeout(qt);qt=setTimeout(function(){render(false)},180)};
+$('list').onclick=function(e){
+  var b=e.target.closest('[data-s]');
+  if(b){var c=view[b.dataset.s];keepFav(c);b.textContent='★';return}
+  b=e.target.closest('[data-x]');
+  if(b){var cx=view[b.dataset.x];delChannel(cx,b.closest('.rw'));return}
+  b=e.target.closest('[data-i]');
+  if(b){play(view,+b.dataset.i);openM(false)}
+};
+$('tabs').innerHTML=TABS.map(function(t){return'<button class="tab" data-t="'+t.id+'">'+t.t+'</button>'}).join('');
+$('tabs').onclick=function(e){var b=e.target.closest('.tab');if(b){$('q').value='';show(b.dataset.t)}};
+
+/* ---------- Control remoto ---------- */
+function cls(e){
+  var k=e.keyCode,n=e.key;
+  if(k===417||k===228||k===176||n==='MediaFastForward'||n==='MediaTrackNext')return'ff';
+  if(k===412||k===227||k===177||n==='MediaRewind'||n==='MediaTrackPrevious')return'rw';
+  if(k===427||k===33||n==='ChannelUp'||n==='PageUp')return'cu';
+  if(k===428||k===34||n==='ChannelDown'||n==='PageDown')return'cd';
+  return'';
+}
+function items(){return Array.prototype.slice.call(document.querySelectorAll('.ch'))}
+function jump(n){
+  var it=items();if(!it.length)return;
+  var p=it.indexOf(document.activeElement);if(p<0)p=Math.max(0,it.indexOf(document.querySelector('.ch.on')));
+  var t=Math.min(it.length-1,Math.max(0,p+n));
+  it[t].focus({preventScroll:true});it[t].scrollIntoView({block:'center'});
+}
+function ctrls(){
+  var o=[$('q')];
+  if(cur==='auto')o.push($('chk'));
+  else if(cur==='mine'){
+    Array.prototype.forEach.call(document.querySelectorAll('#p-add input,#p-add button:not(.kk),#p-add textarea'),function(n){
+      if(n.offsetParent!==null)o.push(n);
+    });
+  }
+  if(!$('del-bar').classList.contains('hide')){
+    if(!$('back-mine').classList.contains('hide'))o.push($('back-mine'));
+    if(!$('del-list').classList.contains('hide'))o.push($('del-list'));
+  }
+  return o;
+}
+document.addEventListener('keydown',function(e){
+  var k=e.keyCode,tg=e.target,t=tg.tagName,inp=(t==='INPUT'||t==='SELECT'||t==='TEXTAREA'),c=cls(e);
+  if(k===406||(!inp&&k===68)){dbg=!dbg;toast(dbg?'Diagnóstico de teclas: ACTIVADO':'Diagnóstico de teclas: apagado');e.preventDefault();return}
+  if(dbg)toast('Tecla '+k+' · '+e.key);
+  if(k===405||(!inp&&(k===70||e.key==='*'))){
+    var a=document.activeElement,i=a&&a.dataset?a.dataset.i:null;
+    var f=menu&&i!==null&&i!==undefined?view[i]:now;
+    if(f){keepFav(f);if(menu){var s=document.querySelector('[data-s="'+i+'"]');if(s)s.textContent='★'}}
+    e.preventDefault();return}
+  if(k===415||k===19||k===179||e.key==='MediaPlayPause'||e.key==='MediaPlay'||e.key==='MediaPause'){
+    if(vv.paused)sp();else vv.pause();e.preventDefault();return}
+  if(!menu){
+    if(c==='ff'||c==='cu'||k===38||k===39){if(!e.repeat)step(1)}
+    else if(c==='rw'||c==='cd'||k===40||k===37){if(!e.repeat)step(-1)}
+    else if(k===13||k===32)openM(true);
+    else if(!inp&&((k>=48&&k<=57)||(k>=96&&k<=105)))digit(k>=96?k-96:k-48);
+    else return;
+    e.preventDefault();return}
+  if(k===461||k===10009||k===27||(k===8&&!inp)){openM(false);e.preventDefault();return}
+  if(tg.classList&&tg.classList.contains('kk')&&k>=37&&k<=40){kbMove(k,tg);e.preventDefault();return}
+  if(k===13&&t==='INPUT'&&tg.type==='checkbox'){tg.click();e.preventDefault();return}
+  if(c==='ff'||c==='rw'){if(!e.repeat)tabStep(c==='ff'?1:-1);e.preventDefault();return}
+  if(c==='cu'||c==='cd'){jump(c==='cu'?8:-8);e.preventDefault();return}
+  if((k===37||k===39)&&(!inp||(t==='INPUT'&&tg.type==='checkbox'))){tabStep(k===39?1:-1);e.preventDefault();return}
+  if(k===38||k===40){
+    var els=ctrls(),head=els.length;
+    els=els.concat(items());
+    var p=els.indexOf(document.activeElement),n2=p<0?head:p+(k===40?1:-1);
+    if(n2<0)n2=0;if(n2>=els.length)n2=els.length-1;
+    els[n2].focus({preventScroll:true});els[n2].scrollIntoView({block:'nearest'});
+    e.preventDefault()}
+});
+
+/* ---------- Inicio ---------- */
+var L0=LS.g('hz_last',null);
+if(AUTO&&L0&&L0.u&&!isBanned(L0))play([L0],0,true);
+$('chk').checked=AUTO;abUpd();
+show(cur);
+</script>
+</body>
+</html>
